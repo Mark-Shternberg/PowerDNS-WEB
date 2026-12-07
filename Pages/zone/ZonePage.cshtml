@@ -38,11 +38,19 @@
             </summary>
             <form method="post" asp-page-handler="AddRecord" class="needs-validation card-body" data-record-form novalidate>
                 <fieldset class="record-form-grid">
-                <div class="record-form-wide">
-                    <label for="subdomainSelect" class="form-label">@L["Form.Subdomain"].Value</label>
-                    <div class="input-group">
-                        <input id="subdomainSelect" name="Subdomain" list="existingOwners"
-                               class="form-control rounded-end-0" value="@@" placeholder="@@, www, _sip._tcp" required autocomplete="off">
+                    <div class="record-form-wide">
+                        <label for="subdomainSelect" class="form-label">@L["Form.Subdomain"].Value</label>
+                        <div class="input-group has-validation">
+                            <input id="subdomainSelect" name="Subdomain" list="existingOwners" class="form-control"
+                                   value="@@" placeholder="www" required autocomplete="off"
+                                   aria-describedby="recordOwnerHelp recordOwnerError">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal"
+                                    data-bs-target="#addSubdomainModal" title="@L["Form.SubdomainAdd"].Value"
+                                    aria-label="@L["Form.SubdomainAdd"].Value">
+                                <i class="fa fa-plus" aria-hidden="true"></i>
+                            </button>
+                            <div class="invalid-feedback" id="recordOwnerError">@L["Val.SelectSubdomain"].Value</div>
+                        </div>
                         <datalist id="existingOwners">
                             <option value="@@">@L["Form.Root"].Value</option>
                             @foreach (var subdomain in Model.GroupedRecords.Keys.Where(k => k != "@"))
@@ -50,94 +58,104 @@
                                 <option value="@subdomain">@subdomain</option>
                             }
                         </datalist>
-                        <button type="button"
-                                class="btn btn-outline-secondary"
-                                data-bs-toggle="modal"
-                                data-bs-target="#addSubdomainModal"
-                                title="@L["Form.SubdomainAdd"].Value" aria-label="@L["Form.SubdomainAdd"].Value">
-                            <i class="fa fa-plus"></i>
-                        </button>
-                        <div class="invalid-feedback">@L["Val.SelectSubdomain"].Value</div>
+                        <div class="form-text" id="recordOwnerHelp">@L["Help.RecordOwner"].Value</div>
                     </div>
-                </div>
 
-                <div>
-                    <label for="recordType" class="form-label">@L["Form.Type"].Value</label>
-                    <select id="recordType" name="RecordType" class="form-select" onchange="toggleAddRequired()" required>
-                        <option value="A">A</option>
-                        <option value="AAAA">AAAA</option>
-                        <option value="CNAME">CNAME</option>
-                        <option value="TXT">TXT</option>
-                        <option value="MX">MX</option>
-                        <option value="SRV">SRV</option>
-                        <option value="NS">NS</option>
-                        <option value="HTTPS">HTTPS</option>
-                    </select>
-                    <div class="invalid-feedback">@L["Val.SelectType"].Value</div>
-                </div>
+                    <div>
+                        <label for="recordType" class="form-label">@L["Form.Type"].Value</label>
+                        <select id="recordType" name="RecordType" class="form-select" required>
+                            <option value="A" data-label="@L["Form.IPv4"].Value" data-example="192.0.2.10">A</option>
+                            <option value="AAAA" data-label="@L["Form.IPv6"].Value" data-example="2001:db8::10">AAAA</option>
+                            <option value="CNAME" data-label="@L["Form.TargetHost"].Value"
+                                    data-example="target.example.com." data-hostname>CNAME</option>
+                            <option value="TXT">TXT</option>
+                            <option value="MX" data-label="@L["Form.MailServer"].Value"
+                                    data-example="mail.example.com." data-hostname>MX</option>
+                            <option value="SRV" data-label="@L["Form.ServiceHost"].Value"
+                                    data-example="sip.example.com." data-hostname>SRV</option>
+                            <option value="NS">NS</option>
+                            <option value="HTTPS">HTTPS</option>
+                        </select>
+                        <div class="invalid-feedback">@L["Val.SelectType"].Value</div>
+                    </div>
 
-                <div>
-                    <label for="addTtl" class="form-label">TTL</label>
-                    <input type="number" name="Ttl" id="addTtl" class="form-control" min="0" max="2147483647" step="1" value="3600" required>
-                    <div class="invalid-feedback">@L["Val.TtlRange"].Value</div>
-                </div>
+                    <div>
+                        <label for="addTtl" class="form-label">TTL</label>
+                        <input type="number" name="Ttl" id="addTtl" class="form-control"
+                               min="0" max="2147483647" step="1" value="3600" required>
+                        <div class="invalid-feedback">@L["Val.TtlRange"].Value</div>
+                    </div>
 
-                <!-- Generic value -->
-                <div class="record-form-wide" id="valueField">
-                    <label class="form-label">@L["Form.Value"].Value</label>
-                    <input type="text" id="recordValue" name="Value" class="form-control" placeholder="@L["Ph.Value.Generic"].Value">
-                    <div class="form-text text-muted d-none" id="helpGeneric">@L["Help.Generic"].Value</div>
-                    <div class="invalid-feedback">@L["Val.ValueRequired"].Value</div>
-                </div>
+                    <div class="record-form-wide">
+                        <div data-record-types="A AAAA CNAME MX SRV">
+                            <label for="recordValue" class="form-label">@L["Form.IPv4"].Value</label>
+                            <input type="text" id="recordValue" name="Value" class="form-control" placeholder="192.0.2.10"
+                                   required spellcheck="false" aria-describedby="recordValueError">
+                            <div class="invalid-feedback" id="recordValueError">@L["Val.ValueRequired"].Value</div>
+                            <div class="form-text" id="recordHostHelp" hidden>@L["Help.RecordHost"].Value</div>
+                        </div>
 
-                <!-- TXT -->
-                <div class="record-form-wide d-none" id="txtField">
-                    <label class="form-label">@L["Form.TxtValue"].Value</label>
-                    <textarea id="txtValue" name="TxtValue" class="form-control textarea" oninput="autoResizeTextarea(this)" placeholder='v=spf1 include:_spf.example.com ~all'></textarea>
-                    <small class="form-text text-muted">@L["Help.TxtNoQuotes"].Value</small>
-                    <div class="invalid-feedback">@L["Val.TxtRequired"].Value</div>
-                </div>
+                        <div data-record-types="TXT" hidden>
+                            <label for="txtValue" class="form-label">@L["Form.TxtValue"].Value</label>
+                            <textarea id="txtValue" name="TxtValue" class="form-control textarea" rows="2"
+                                      oninput="autoResizeTextarea(this)" placeholder="v=spf1 include:_spf.example.com ~all"
+                                      required disabled aria-describedby="recordTxtHelp recordTxtError"></textarea>
+                            <div class="invalid-feedback" id="recordTxtError">@L["Val.TxtRequired"].Value</div>
+                            <div class="form-text" id="recordTxtHelp">@L["Help.TxtNoQuotes"].Value</div>
+                        </div>
 
-                <!-- NS -->
-                <div class="record-form-wide d-none" id="nsField">
-                    <label class="form-label">@L["Form.NsTarget"].Value</label>
-                    <input type="text" id="nsTarget" name="NsTarget" class="form-control" placeholder="ns1.example.com.">
-                    <div class="invalid-feedback">@L["Val.NsRequired"].Value</div>
-                </div>
+                        <div data-record-types="NS" hidden>
+                            <label for="nsTarget" class="form-label">@L["Form.NsTarget"].Value</label>
+                            <input type="text" id="nsTarget" name="NsTarget" class="form-control" placeholder="ns1.example.com."
+                                   required disabled spellcheck="false" aria-describedby="recordNsHelp recordNsError">
+                            <div class="invalid-feedback" id="recordNsError">@L["Val.NsRequired"].Value</div>
+                            <div class="form-text" id="recordNsHelp">@L["Help.RecordHost"].Value</div>
+                        </div>
 
-                <!-- HTTPS (SVCB) -->
-                <div class="record-form-wide d-none" id="httpsSvcbField">
-                    <label class="form-label">@L["Form.HttpsParams"].Value</label>
-                    <input type="text" id="httpsValue" name="HttpsValue" class="form-control" placeholder='"1 . alpn=h3"'>
-                    <div class="invalid-feedback">@L["Val.HttpsRequired"].Value</div>
-                </div>
+                        <div data-record-types="HTTPS" hidden>
+                            <label for="httpsValue" class="form-label">@L["Form.HttpsParams"].Value</label>
+                            <input type="text" id="httpsValue" name="HttpsValue" class="form-control" placeholder="1 . alpn=h3"
+                                   required disabled spellcheck="false" aria-describedby="recordHttpsHelp recordHttpsError">
+                            <div class="invalid-feedback" id="recordHttpsError">@L["Val.HttpsRequired"].Value</div>
+                            <div class="form-text" id="recordHttpsHelp">@L["Help.RecordHttps"].Value</div>
+                        </div>
+                    </div>
 
-                <!-- MX -->
-                <div class="d-none" id="mxPriorityField">
-                    <label class="form-label">@L["Form.Priority"].Value</label>
-                    <input type="number" id="mxPriority" name="MxPriority" class="form-control" min="0" max="65535" step="1" value="10">
-                    <div class="invalid-feedback">@L["Val.MxPriority"].Value</div>
-                </div>
+                    <div class="record-form-options" data-record-types="MX" hidden>
+                        <div>
+                            <label for="mxPriority" class="form-label">@L["Form.Priority"].Value</label>
+                            <input type="number" id="mxPriority" name="MxPriority" class="form-control"
+                                   min="0" max="65535" step="1" value="10" disabled>
+                            <div class="invalid-feedback">@L["Val.RecordNumber"].Value</div>
+                        </div>
+                    </div>
 
-                <!-- SRV -->
-                <div class="d-none" id="srvPriorityField">
-                    <label class="form-label">@L["Form.Priority"].Value</label>
-                    <input type="number" id="srvPriority" name="SrvPriority" class="form-control" min="0" max="65535" step="1" value="0">
-                </div>
-                <div class="d-none" id="srvWeightField">
-                    <label class="form-label">@L["Form.Weight"].Value</label>
-                    <input type="number" id="srvWeight" name="SrvWeight" class="form-control" min="0" max="65535" step="1" value="0">
-                </div>
-                <div class="d-none" id="srvPortField">
-                    <label class="form-label">@L["Form.Port"].Value</label>
-                    <input type="number" id="srvPort" name="SrvPort" class="form-control" min="1" max="65535" step="1" value="443">
-                </div>
+                    <div class="record-form-options" data-record-types="SRV" hidden>
+                        <div>
+                            <label for="srvPriority" class="form-label">@L["Form.Priority"].Value</label>
+                            <input type="number" id="srvPriority" name="SrvPriority" class="form-control"
+                                   min="0" max="65535" step="1" value="0" disabled>
+                            <div class="invalid-feedback">@L["Val.RecordNumber"].Value</div>
+                        </div>
+                        <div>
+                            <label for="srvWeight" class="form-label">@L["Form.Weight"].Value</label>
+                            <input type="number" id="srvWeight" name="SrvWeight" class="form-control"
+                                   min="0" max="65535" step="1" value="0" disabled>
+                            <div class="invalid-feedback">@L["Val.RecordNumber"].Value</div>
+                        </div>
+                        <div>
+                            <label for="srvPort" class="form-label">@L["Form.Port"].Value</label>
+                            <input type="number" id="srvPort" name="SrvPort" class="form-control"
+                                   min="1" max="65535" step="1" value="443" disabled>
+                            <div class="invalid-feedback">@L["Val.RecordPort"].Value</div>
+                        </div>
+                    </div>
 
-                <div class="record-form-submit">
-                    <button type="submit" class="btn btn-primary"><i class="fa fa-plus me-1"></i>@L["Btn.Add"].Value</button>
-                </div>
+                    <div class="record-form-submit">
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-plus me-1" aria-hidden="true"></i>@L["Btn.Add"].Value</button>
+                    </div>
 
-                @Html.AntiForgeryToken()
+                    @Html.AntiForgeryToken()
                 </fieldset>
             </form>
         </details>

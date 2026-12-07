@@ -14,35 +14,37 @@ const fmt = (s, ...args) => s.replace(/{(\d+)}/g, (m, i) => (args[i] ?? m));
 })();
 
 // ========================= ADD RECORD FORM =========================
-function toggleAddRequired() {
-  const t = document.getElementById('recordType').value;
-  const show = id => document.getElementById(id).classList.remove('d-none');
-  const hide = id => document.getElementById(id).classList.add('d-none');
+(() => {
+    const recordType = document.getElementById('recordType');
+    if (!recordType) return;
 
-  // hide all optional
-  ['txtField','nsField','httpsSvcbField','mxPriorityField','srvPriorityField','srvWeightField','srvPortField'].forEach(hide);
-  const val = document.getElementById('recordValue');
-  const help = document.getElementById('helpGeneric');
-  val.required = false;
-  document.getElementById('txtValue').required = false;
-  document.getElementById('nsTarget').required = false;
-  document.getElementById('httpsValue').required = false;
-  ['mxPriority','srvPriority','srvWeight','srvPort'].forEach(id => document.getElementById(id).required = false);
-  document.getElementById('valueField').classList.remove('d-none');
-  help.classList.add('d-none');
+    const fields = recordType.form.querySelectorAll('[data-record-types]');
+    const value = document.getElementById('recordValue');
+    const valueLabel = recordType.form.querySelector('label[for="recordValue"]');
+    const hostHelp = document.getElementById('recordHostHelp');
 
-  if (t === 'TXT') { show('txtField'); document.getElementById('txtValue').required = true; document.getElementById('valueField').classList.add('d-none'); }
-  else if (t === 'NS') { show('nsField'); document.getElementById('nsTarget').required = true; document.getElementById('valueField').classList.add('d-none'); help.classList.remove('d-none'); }
-  else if (t === 'HTTPS') { show('httpsSvcbField'); document.getElementById('httpsValue').required = true; document.getElementById('valueField').classList.add('d-none'); }
-  else if (t === 'MX') { show('mxPriorityField'); val.required = true; help.classList.remove('d-none'); }
-  else if (t === 'SRV') { ['srvPriorityField','srvWeightField','srvPortField'].forEach(show); val.required = true; help.classList.remove('d-none'); }
-  else { val.required = true; if (t==='CNAME' || t==='AAAA' || t==='A') help.classList.remove('d-none'); }
-  document.querySelectorAll('#recordValue, #txtValue, #nsTarget, #httpsValue, #mxPriority, #srvPriority, #srvWeight, #srvPort').forEach(input => {
-    input.disabled = !!input.closest('.d-none');
-    input.setCustomValidity('');
-  });
-}
-if (document.getElementById('recordType')) toggleAddRequired();
+    function updateFields() {
+        for (const field of fields) {
+            const active = field.dataset.recordTypes.split(' ').includes(recordType.value);
+            field.hidden = !active;
+            for (const input of field.querySelectorAll('input, textarea')) {
+                input.disabled = !active;
+                input.setCustomValidity('');
+            }
+        }
+
+        const option = recordType.selectedOptions[0];
+        if (!option.hasAttribute('data-example')) return;
+
+        valueLabel.textContent = option.dataset.label;
+        value.placeholder = option.dataset.example;
+        hostHelp.hidden = !option.hasAttribute('data-hostname');
+        value.setAttribute('aria-describedby', hostHelp.hidden ? 'recordValueError' : 'recordHostHelp recordValueError');
+    }
+
+    recordType.addEventListener('change', updateFields);
+    updateFields();
+})();
 
 // Group preferences survive the redirect after a record operation.
 (() => {

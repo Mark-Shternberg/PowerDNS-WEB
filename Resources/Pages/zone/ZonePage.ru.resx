@@ -173,8 +173,8 @@
   </data>
 
   <!-- ========================= HELP ========================= -->
-  <data name="Help.Generic" xml:space="preserve">
-    <value>Для A/AAAA — IP; для CNAME/NS/SRV целевой хост должен оканчиваться точкой.</value>
+  <data name="Help.RecordHost" xml:space="preserve">
+    <value>Введите полное имя хоста с точкой в конце.</value>
   </data>
   <data name="Help.TxtAutoQuotes" xml:space="preserve">
     <value>Кавычки будут добавлены автоматически.</value>
@@ -187,11 +187,6 @@
   <data name="Ph.Filter" xml:space="preserve">
     <value>Фильтр по имени/значению/типу</value>
   </data>
-  <data name="Ph.Value.Generic" xml:space="preserve">
-    <value>например, 203.0.113.10 или target.example.com.</value>
-  </data>
-
-  <!-- ========================= SOA ========================= -->
   <data name="Soa.AdminEmail" xml:space="preserve">
     <value>Адрес администратора</value>
   </data>
@@ -245,8 +240,8 @@
   <data name="Val.HttpsRequired" xml:space="preserve">
     <value>Укажите значение HTTPS.</value>
   </data>
-  <data name="Val.MxPriority" xml:space="preserve">
-    <value>1…1000.</value>
+  <data name="Val.RecordNumber" xml:space="preserve">
+    <value>Введите число от 0 до 65535.</value>
   </data>
   <data name="Val.NsRequired" xml:space="preserve">
     <value>Укажите целевой NS.</value>
@@ -319,5 +314,29 @@
   </data>
   <data name="Records.NoMatches" xml:space="preserve">
     <value>По этому фильтру записей не найдено.</value>
+  </data>
+  <data name="Form.IPv4" xml:space="preserve">
+    <value>IPv4-адрес</value>
+  </data>
+  <data name="Form.IPv6" xml:space="preserve">
+    <value>IPv6-адрес</value>
+  </data>
+  <data name="Form.TargetHost" xml:space="preserve">
+    <value>Целевой хост</value>
+  </data>
+  <data name="Form.MailServer" xml:space="preserve">
+    <value>Почтовый сервер</value>
+  </data>
+  <data name="Form.ServiceHost" xml:space="preserve">
+    <value>Хост службы</value>
+  </data>
+  <data name="Help.RecordOwner" xml:space="preserve">
+    <value>@ обозначает корень зоны.</value>
+  </data>
+  <data name="Help.RecordHttps" xml:space="preserve">
+    <value>Укажите приоритет, цель и параметры через пробел.</value>
+  </data>
+  <data name="Val.RecordPort" xml:space="preserve">
+    <value>Укажите порт от 1 до 65535.</value>
   </data>
 </root>

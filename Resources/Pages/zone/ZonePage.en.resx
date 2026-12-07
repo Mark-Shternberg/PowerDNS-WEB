@@ -173,8 +173,8 @@
   </data>
 
   <!-- ========================= HELP ========================= -->
-  <data name="Help.Generic" xml:space="preserve">
-    <value>For A/AAAA — IP; CNAME/NS/SRV target must end with a dot.</value>
+  <data name="Help.RecordHost" xml:space="preserve">
+    <value>Enter the full hostname with a trailing dot.</value>
   </data>
   <data name="Help.TxtAutoQuotes" xml:space="preserve">
     <value>We’ll wrap it with quotes automatically.</value>
@@ -187,11 +187,6 @@
   <data name="Ph.Filter" xml:space="preserve">
     <value>Filter by name/value/type</value>
   </data>
-  <data name="Ph.Value.Generic" xml:space="preserve">
-    <value>e.g. 203.0.113.10 or target.example.com.</value>
-  </data>
-
-  <!-- ========================= SOA ========================= -->
   <data name="Soa.AdminEmail" xml:space="preserve">
     <value>Admin Email</value>
   </data>
@@ -245,8 +240,8 @@
   <data name="Val.HttpsRequired" xml:space="preserve">
     <value>HTTPS value is required.</value>
   </data>
-  <data name="Val.MxPriority" xml:space="preserve">
-    <value>1…1000.</value>
+  <data name="Val.RecordNumber" xml:space="preserve">
+    <value>Enter a number from 0 to 65535.</value>
   </data>
   <data name="Val.NsRequired" xml:space="preserve">
     <value>NS target is required.</value>
@@ -319,5 +314,29 @@
   </data>
   <data name="Records.NoMatches" xml:space="preserve">
     <value>No records match the filter.</value>
+  </data>
+  <data name="Form.IPv4" xml:space="preserve">
+    <value>IPv4 address</value>
+  </data>
+  <data name="Form.IPv6" xml:space="preserve">
+    <value>IPv6 address</value>
+  </data>
+  <data name="Form.TargetHost" xml:space="preserve">
+    <value>Target hostname</value>
+  </data>
+  <data name="Form.MailServer" xml:space="preserve">
+    <value>Mail server</value>
+  </data>
+  <data name="Form.ServiceHost" xml:space="preserve">
+    <value>Service hostname</value>
+  </data>
+  <data name="Help.RecordOwner" xml:space="preserve">
+    <value>@ means the zone root.</value>
+  </data>
+  <data name="Help.RecordHttps" xml:space="preserve">
+    <value>Enter the priority, target and any parameters, separated by spaces.</value>
+  </data>
+  <data name="Val.RecordPort" xml:space="preserve">
+    <value>Enter a port from 1 to 65535.</value>
   </data>
 </root>
