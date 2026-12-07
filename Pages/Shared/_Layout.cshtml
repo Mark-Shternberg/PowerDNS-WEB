@@ -16,6 +16,13 @@
     var returnUrl = Context?.Request?.Path + Context?.Request?.QueryString;
     var currentPage = Convert.ToString(ViewContext.RouteData.Values["page"]) ?? "";
     string? Active(string page) => currentPage.Equals(page, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+    var pageTitle = ViewData["Title"] switch
+    {
+        LocalizedHtmlString htmlTitle => htmlTitle.Value,
+        LocalizedString localizedTitle => localizedTitle.Value,
+        string title => title,
+        _ => null
+    };
 
     var recursorEnabled = string.Equals(
         Config["recursor:Enabled"]?.Trim(),
@@ -30,7 +37,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@(ViewData["Title"] is { } title ? $"{title} · PowerDNS Web" : "PowerDNS Web")</title>
+    <title>@(string.IsNullOrEmpty(pageTitle) ? "PowerDNS Web" : $"{pageTitle} · PowerDNS Web")</title>
 
     <!-- ========================= APPLY SAVED THEME BEFORE FIRST PAINT (NO FLICKER) ========================= -->
     <script>
