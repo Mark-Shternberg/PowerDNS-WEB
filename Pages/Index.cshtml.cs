@@ -1,5 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 using System.Diagnostics;
 using System.Globalization;
 using System.Net.Http;
@@ -20,13 +21,16 @@ namespace PowerDNS_Web.Pages
         private readonly string _recursorUrl;
         private readonly string _recursorApiKey;
         private readonly IConfiguration _configuration;
+        private readonly IStringLocalizer<SharedResource> _localizer;
 
         // ========================= CONSTRUCTION =========================
-        public IndexModel(ILogger<IndexModel> logger, IHttpClientFactory httpClientFactory, IConfiguration configuration)
+        public IndexModel(ILogger<IndexModel> logger, IHttpClientFactory httpClientFactory, IConfiguration configuration,
+            IStringLocalizer<SharedResource> localizer)
         {
             _logger = logger;
             _httpClientFactory = httpClientFactory;
             _configuration = configuration;
+            _localizer = localizer;
             _apiUrl = configuration["pdns:url"] ?? "";
             _apiKey = configuration["pdns:api_key"] ?? "";
             _recursorUrl = configuration["recursor:url"] ?? "";
@@ -89,7 +93,7 @@ namespace PowerDNS_Web.Pages
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Exception in OnGetStatsAsync");
-                return StatusCode(500, new { success = false, message = "Internal server error." });
+                return StatusCode(500, new { success = false, message = _localizer["Error.Internal"].Value });
             }
         }
 

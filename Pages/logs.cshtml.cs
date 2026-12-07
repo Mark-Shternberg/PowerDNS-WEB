@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -13,12 +14,15 @@ namespace PowerDNS_Web.Pages
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly string _pdnsUrl;
         private readonly string _pdnsApiKey;
+        private readonly IStringLocalizer _localizer;
 
         // ========================= CONSTRUCTION =========================
-        public logsModel(ILogger<logsModel> logger, IHttpClientFactory httpClientFactory, IConfiguration configuration)
+        public logsModel(ILogger<logsModel> logger, IHttpClientFactory httpClientFactory, IConfiguration configuration,
+            IStringLocalizerFactory localizers)
         {
             _logger = logger;
             _httpClientFactory = httpClientFactory;
+            _localizer = localizers.Create("Pages.logs", typeof(logsModel).Assembly.GetName().Name!);
             _pdnsUrl = configuration["pdns:url"] ?? "";
             _pdnsApiKey = configuration["pdns:api_key"] ?? "";
         }
@@ -45,7 +49,7 @@ namespace PowerDNS_Web.Pages
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Exception in OnGetLogsAsync");
-                return StatusCode(500, new { success = false, message = "Internal server error." });
+                return StatusCode(500, new { success = false, message = _localizer["Logs_FetchError"].Value });
             }
         }
 
@@ -56,7 +60,7 @@ namespace PowerDNS_Web.Pages
             {
                 var errorMessage = await response.Content.ReadAsStringAsync();
                 _logger.LogError($"Failed to fetch logs: {errorMessage}");
-                return "Failed to fetch logs.";
+                return _localizer["Logs_FetchError"].Value;
             }
 
             var json = await response.Content.ReadAsStringAsync();
@@ -65,7 +69,9 @@ namespace PowerDNS_Web.Pages
                 PropertyNameCaseInsensitive = true
             });
 
-            var logs = statsList?.FirstOrDefault(s => s.Name == "logmessages")?.GetRawJson() ?? "No logs available.";
+            var logs = statsList?.FirstOrDefault(s => s.Name == "logmessages")?.GetRawJson();
+            if (string.IsNullOrEmpty(logs))
+                return _localizer["Logs_NoLogs"].Value;
             return logs.Replace("[", "").Replace("]", "").Replace("{", "").Replace("}", "").Replace("\"", "").Replace(",", "\n");
         }
     }

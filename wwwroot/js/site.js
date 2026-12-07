@@ -1,4 +1,4 @@
-﻿// ===== MASKS =====
+// ===== MASKS =====
 $(function () {
     $(".resolution-input").inputmask("9999x9999", { placeholder: "____x____" });
     $(".aspect-input").inputmask("99:99", { placeholder: "__:__" });
@@ -105,7 +105,7 @@ $(function () {
         btn.type = 'button';
         btn.className = `btn-close ${type === 'success' || type === 'danger' ? 'btn-close-white' : ''} me-2 m-auto`;
         btn.setAttribute('data-bs-dismiss', 'toast');
-        btn.setAttribute('aria-label', 'Close');
+        if (container.dataset.closeLabel) btn.setAttribute('aria-label', container.dataset.closeLabel);
 
         body.appendChild(ico);
         body.appendChild(text);

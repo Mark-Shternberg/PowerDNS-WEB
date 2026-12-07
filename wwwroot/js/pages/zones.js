@@ -1,4 +1,4 @@
-﻿// ZONES PAGE JS
+// ZONES PAGE JS
 // Bootstrap form validation and zone management.
 // - modal wiring via data-* (with click prefilling fallback)
 // - dnssec keys rendering
@@ -71,11 +71,21 @@
         }
     };
 
+    const keysModal = $('#dnssecKeysModal');
+    const keysText = keysModal?.dataset;
+
+    function setKeysMessage(container, className, message) {
+        const info = document.createElement('div');
+        info.className = className;
+        info.textContent = message;
+        container.replaceChildren(info);
+    }
+
     // Keys rendering
     const renderKeys = (container, keysArr) => {
         container.innerHTML = '';
         if (!Array.isArray(keysArr) || keysArr.length === 0) {
-            container.innerHTML = `<div class="alert alert-info mb-0">No DNSSEC keys found.</div>`;
+            setKeysMessage(container, 'alert alert-info mb-0', keysText.empty);
             return;
         }
         keysArr.forEach(key => {
@@ -88,21 +98,24 @@
 
             const header = document.createElement('h6');
             header.className = 'card-title';
-            header.innerHTML = `<i class="fa fa-lock me-1"></i> Key ID: ${key.id ?? 'Unknown'} (${key.algorithm ?? 'Unknown'}, ${key.bits ?? '?'} bits)`;
+            header.innerHTML = '<i class="fa fa-lock me-1"></i>';
+            header.append(` ${keysText.keyId}: ${key.id ?? keysText.unknown} (${key.algorithm ?? keysText.unknown}, ${key.bits ?? '?'} ${keysText.bits})`);
 
             const dnskey = document.createElement('p');
             dnskey.className = 'mb-2';
-            dnskey.innerHTML = `<strong>DNSKEY:</strong> <code class="text-break">${key.dnskey ?? 'No DNSKEY'}</code>`;
+            dnskey.innerHTML = '<strong>DNSKEY:</strong> <code class="text-break"></code>';
+            dnskey.querySelector('code').textContent = key.dnskey ?? keysText.noDnskey;
 
             const dsTitle = document.createElement('p');
             dsTitle.className = 'mb-1';
-            dsTitle.innerHTML = `<strong>DS Records:</strong>`;
+            dsTitle.innerHTML = '<strong></strong>';
+            dsTitle.firstElementChild.textContent = `${keysText.dsRecords}:`;
 
             const list = document.createElement('div');
             list.className = 'vstack gap-2';
 
             if (dsList.length === 0) {
-                list.innerHTML = `<div class="text-danger">No DS records available</div>`;
+                setKeysMessage(list, 'text-danger', keysText.noDs);
             } else {
                 dsList.forEach(ds => {
                     const row = document.createElement('div');
@@ -115,10 +128,11 @@
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.className = 'btn btn-sm btn-outline-secondary';
-                    btn.innerHTML = '<i class="fa fa-copy me-1"></i> Copy';
+                    btn.innerHTML = '<i class="fa fa-copy me-1"></i>';
+                    btn.append(` ${keysText.copy}`);
                     btn.addEventListener('click', async () => {
-                        try { await navigator.clipboard.writeText(ds); showToast('success', 'Copied'); }
-                        catch { showToast('warning', 'Copy failed'); }
+                        try { await navigator.clipboard.writeText(ds); showToast('success', keysText.copied); }
+                        catch { showToast('warning', keysText.copyFailed); }
                     });
 
                     row.appendChild(code);
@@ -147,7 +161,8 @@
         $('#zone-name').readOnly = false;
 
         $('#form-mode').value = mode || 'add-forward';
-        $('#addEditZoneLabel').textContent = (mode === 'add-reverse') ? 'Add reverse zone' : 'Add forward zone';
+        const title = $('#addEditZoneLabel');
+        title.textContent = mode === 'add-reverse' ? title.dataset.titleAddReverse : title.dataset.titleAddForward;
 
         $('#btn-add').classList.remove('d-none');
         $('#btn-save').classList.add('d-none');
@@ -171,7 +186,8 @@
         const serial = btn.getAttribute('data-serial') || '0';
 
         $('#form-mode').value = 'edit';
-        $('#addEditZoneLabel').textContent = 'Edit zone';
+        const title = $('#addEditZoneLabel');
+        title.textContent = title.dataset.titleEdit;
 
         $('#btn-add').classList.add('d-none');
         $('#btn-save').classList.remove('d-none');
@@ -238,13 +254,12 @@
     }
 
     // DNSSEC keys modal — load keys
-    const keysModal = document.getElementById('dnssecKeysModal');
     if (keysModal) {
         keysModal.addEventListener('show.bs.modal', async function (ev) {
             const btn = ev.relatedTarget;
             const container = $('#dsRecordsContainer', keysModal);
-            if (container) container.innerHTML = `<div class="text-muted">Loading…</div>`;
-            if (!btn) return;
+            if (!container || !btn) return;
+            setKeysMessage(container, 'text-muted', keysText.loading);
 
             const rawName = btn.getAttribute('data-zone') || '';
             const name = ensureDot(rawName);
@@ -270,11 +285,7 @@
                 renderKeys(container, keys);
             } catch (e) {
                 console.error('DNSSEC keys load error:', e);
-                if (container) {
-                    container.innerHTML = `<div class="alert alert-danger mb-0">
-                        Failed to load DNSSEC keys. ${e?.message ? ('<small class="text-muted">' + e.message + '</small>') : ''}
-                    </div>`;
-                }
+                setKeysMessage(container, 'alert alert-danger mb-0', keysText.loadFailed);
             }
         });
     }

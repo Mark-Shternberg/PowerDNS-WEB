@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model PowerDNS_Web.Pages.userModel
 @using System.Text.Json
 @inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer L
@@ -58,7 +58,12 @@
                                 <tr>
                                     <td><strong>@item.username</strong></td>
                                     <td>
-                                        <span class="js-role-display">@item.role</span>
+                                        <span class="js-role-display">@(item.role switch
+                                        {
+                                            "Administrator" => L["UM_Role_Administrator"].Value,
+                                            "ReadOnly" => L["UM_Role_ReadOnly"].Value,
+                                            _ => item.role
+                                        })</span>
                                         <select hidden name="role" class="form-control js-role-editor">
                                             <option value="Administrator" selected="@(item.role == "Administrator" ? "selected" : null)">@L["UM_Role_Administrator"].Value</option>
                                             <!-- <option value="ReadOnly" selected="@(item.role == "ReadOnly" ? "selected" : null)">@L["UM_Role_ReadOnly"].Value</option> -->

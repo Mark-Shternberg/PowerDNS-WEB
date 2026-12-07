@@ -12,7 +12,7 @@ function getCsrf() {
 async function addForwardZone() {
     const selectedZone = document.getElementById("availableZones")?.value;
     if (!selectedZone) {
-        showToast('warning', M.Toast_SelectZone || 'Please select a zone.');
+        showToast('warning', M.Toast_SelectZone);
         return;
     }
 
@@ -28,12 +28,16 @@ async function addForwardZone() {
         });
 
         const result = await response.json();
-        if (!response.ok || !result.success) throw new Error(result.message || (M.Toast_AddFail || "Failed to add forward zone."));
+        if (!response.ok || !result.success) {
+            showToast('danger', result.message || M.Toast_AddFail);
+            return;
+        }
 
-        showToast('success', result.message || (M.Toast_Added || 'Zone added successfully'));
+        showToast('success', result.message || M.Toast_Added);
         setTimeout(() => location.reload(), 600);
     } catch (error) {
-        showToast('danger', error.message || (M.Toast_AddFail || 'Unexpected error while adding forward zone'));
+        console.error(error);
+        showToast('danger', M.Toast_AddFail);
     }
 }
 
@@ -42,7 +46,7 @@ let deleteTarget = null;
 
 function removeForwardZone(name, id) {
     deleteTarget = { name, id };
-    const msgTmpl = M.Confirm_DeleteMsg || "Are you sure you want to remove the forward zone: {name}?";
+    const msgTmpl = M.Confirm_DeleteMsg;
     document.getElementById("confirmMessage").textContent = msgTmpl.replace('{name}', name);
     document.getElementById("confirmModal").style.display = "block";
 }
@@ -70,12 +74,16 @@ document.getElementById("confirmYes").addEventListener("click", async () => {
         });
 
         const result = await response.json();
-        if (!response.ok || !result.success) throw new Error(result.message || (M.Toast_RemoveFail || "Failed to remove forward zone"));
+        if (!response.ok || !result.success) {
+            showToast('danger', result.message || M.Toast_RemoveFail);
+            return;
+        }
 
-        showToast('success', result.message || (M.Toast_Removed || 'Zone removed successfully'));
+        showToast('success', result.message || M.Toast_Removed);
         setTimeout(() => location.reload(), 600);
     } catch (error) {
-        showToast('danger', error.message || (M.Toast_RemoveFail || 'Unexpected error while removing forward zone'));
+        console.error(error);
+        showToast('danger', M.Toast_RemoveFail);
     }
 });
 
@@ -130,7 +138,7 @@ function addDnsField(value = "", showRemoveButton = true) {
     const input = document.createElement("input");
     input.type = "text";
     input.className = "form-control";
-    input.placeholder = M.Placeholder_IpPort || "IP:Port (e.g., 8.8.8.8:53)";
+    input.placeholder = M.Placeholder_IpPort;
     input.value = value;
 
     row.appendChild(input);
@@ -172,14 +180,14 @@ async function saveRecord() {
     const transport = name === "." ? document.getElementById("rootTransport").value : "";
 
     if (dnsServers.length === 0) {
-        showToast('warning', M.Toast_NoDns || 'At least one DNS server must be specified.');
+        showToast('warning', M.Toast_NoDns);
         return;
     }
 
     for (let i = 0; i < dnsServers.length; i++) {
         const err = validateIPv4withPort(dnsServers[i]);
         if (err) {
-            const tmpl = M.Toast_DnsIdx || "Error in DNS {n}: {err}";
+            const tmpl = M.Toast_DnsIdx;
             showToast('warning', tmpl.replace('{n}', (i + 1)).replace('{err}', err));
             return;
         }
@@ -197,15 +205,19 @@ async function saveRecord() {
         });
 
         const result = await response.json();
-        if (!response.ok || !result.success) throw new Error(result.message || (M.Toast_SaveFail || "Failed to save DNS servers"));
+        if (!response.ok || !result.success) {
+            showToast('danger', result.message || M.Toast_SaveFail);
+            return;
+        }
 
-        showToast('success', result.message || (M.Toast_SaveOk || 'DNS servers updated successfully'));
+        showToast('success', result.message || M.Toast_SaveOk);
         const modal = bootstrap.Modal.getInstance(modalElement);
         modal?.hide();
         setTimeout(() => location.reload(), 600);
 
     } catch (error) {
-        showToast('danger', error.message || (M.Toast_SaveFail || 'Unexpected error while saving DNS servers'));
+        console.error(error);
+        showToast('danger', M.Toast_SaveFail);
     }
 }
 

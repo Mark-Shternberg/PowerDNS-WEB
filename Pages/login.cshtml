@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model PowerDNS_Web.Pages.loginModel
 @inject IViewLocalizer L
 @{
@@ -12,7 +12,7 @@
     <div class="alert alert-warning align-items-center justify-content-center" style="display:flex;" role="alert">
         <i class="fa fa-exclamation-triangle fa-2x me-2"></i>
         <div>
-            It seems your settings <strong>are missing</strong>. Go to <code>/var/www/powerdns-web</code> and fill out <code>appsettings.json</code>.
+            @L["Login_CheckDatabase"].Value
         </div>
     </div>
 }
@@ -38,7 +38,7 @@ else
                     <label for="password" class="form-label">@L["Password"].Value</label>
                     <div class="input-group">
                         <input type="password" class="form-control" id="password" placeholder="@L["Enter_Password"].Value" required>
-                        <button class="btn btn-outline-secondary" type="button" id="togglePw" aria-pressed="false" title="@L["Login_ShowPassword"].Value">
+                        <button class="btn btn-outline-secondary" type="button" id="togglePw" aria-pressed="false" title="@L["Login_ShowPassword"].Value" aria-label="@L["Login_ShowPassword"].Value">
                             <i class="fa fa-eye" aria-hidden="true"></i>
                         </button>
                         <div class="invalid-feedback">@L["Login_Required"].Value</div>
@@ -67,6 +67,7 @@ else
             signingIn: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(L["Login_SigningIn"].Value)),
             success: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(L["Login_SuccessRedirect"].Value)),
             netErr: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(L["Login_NetworkError"].Value)),
+            unexpectedError: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(L["Login_UnexpectedError"].Value)),
             errPrefix: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(L["Login_AuthErrorPrefix"].Value)),
             showPw: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(L["Login_ShowPassword"].Value)),
             hidePw: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(L["Login_HidePassword"].Value))

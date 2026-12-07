@@ -1,6 +1,5 @@
 (() => {
     'use strict';
-    const ru = document.documentElement.lang === 'ru';
     const ipv4 = value => /^(?:\d{1,3}\.){3}\d{1,3}$/.test(value) &&
         value.split('.').every(x => Number(x) <= 255 && (x === '0' || !x.startsWith('0')));
     const hostname = value => value.replace(/\.$/, '').split('.').every(x =>
@@ -23,7 +22,7 @@
         } else if (['NS', 'CNAME', 'PTR', 'MX', 'SRV'].includes(type)) {
             valid = text === '.' || hostname(text);
         }
-        if (!valid) value.setCustomValidity(ru ? 'Проверьте формат значения для ' + type : 'Check the value format for ' + type);
+        if (!valid) value.setCustomValidity(window.i18n.RecordFormat.replace('{0}', type));
     }
     document.addEventListener('input', event => {
         if (event.target.form) validate(event.target.form);

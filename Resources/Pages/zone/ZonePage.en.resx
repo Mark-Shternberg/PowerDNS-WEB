@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -265,5 +265,53 @@
   </data>
   <data name="Val.ValueRequired" xml:space="preserve">
     <value>Value is required.</value>
+  </data>
+  <data name="Zone.SecondaryNotice" xml:space="preserve">
+    <value>Secondary zone. Its records are transferred from the primary server and are read-only here.</value>
+  </data>
+  <data name="Val.TtlRange" xml:space="preserve">
+    <value>Enter a TTL between 0 and 2147483647 seconds.</value>
+  </data>
+  <data name="Val.RecordFormat" xml:space="preserve">
+    <value>Check the value format for {0}.</value>
+  </data>
+  <data name="Err.CnameConflict" xml:space="preserve">
+    <value>CNAME cannot coexist with other records.</value>
+  </data>
+  <data name="Err.DeleteSoa" xml:space="preserve">
+    <value>The zone SOA cannot be deleted.</value>
+  </data>
+  <data name="Err.StaleRecord" xml:space="preserve">
+    <value>The record changed or was removed. Refresh the page.</value>
+  </data>
+  <data name="Err.NameExistsOrReadOnly" xml:space="preserve">
+    <value>This name already exists or the zone is read-only.</value>
+  </data>
+  <data name="Val.RecordOwner" xml:space="preserve">
+    <value>The record name must belong to this zone.</value>
+  </data>
+  <data name="Val.RecordTtl" xml:space="preserve">
+    <value>TTL must be a non-negative integer.</value>
+  </data>
+  <data name="Val.RecordContent" xml:space="preserve">
+    <value>Enter a record value on one line.</value>
+  </data>
+  <data name="Val.RecordTarget" xml:space="preserve">
+    <value>Enter a fully qualified domain name ending with a dot.</value>
+  </data>
+  <data name="Val.RecordCnameApex" xml:space="preserve">
+    <value>A CNAME cannot be placed at the zone apex.</value>
+  </data>
+  <data name="Val.RecordPriority" xml:space="preserve">
+    <value>Check the priority, weight, port or target.</value>
+  </data>
+  <data name="Val.RecordSoa" xml:space="preserve">
+    <value>Check the SOA record fields.</value>
+  </data>
+  <data name="Val.RecordHttps" xml:space="preserve">
+    <value>Enter a priority and target for HTTPS, followed by any service parameters.</value>
+  </data>
+  <data name="Val.RecordType" xml:space="preserve">
+    <value>Unsupported record type.</value>
   </data>
 </root>

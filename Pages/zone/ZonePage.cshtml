@@ -1,4 +1,4 @@
-﻿@page "/zone/{ZoneName}"
+@page "/zone/{ZoneName}"
 @model PowerDNS_Web.Pages.zone.ZonePageModel
 @inject Microsoft.Extensions.Localization.IStringLocalizerFactory LocFactory
 @{
@@ -10,7 +10,7 @@
 
 @if (Model.IsReadOnly)
 {
-    <div class="alert alert-info" role="status">@(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? "Slave-зона: записи обновляются с primary-сервера. Локальное редактирование отключено." : "Secondary zone: records are transferred from its primary. Local editing is disabled.")</div>
+    <div class="alert alert-info" role="status">@L["Zone.SecondaryNotice"].Value</div>
 }
 <div class="container mt-4">
 
@@ -77,7 +77,7 @@
                 <div class="col-md-2">
                     <label class="form-label">TTL</label>
                     <input type="number" name="Ttl" id="addTtl" class="form-control" min="0" max="2147483647" step="1" value="3600" required>
-                    <div class="invalid-feedback">300…604800.</div>
+                    <div class="invalid-feedback">@L["Val.TtlRange"].Value</div>
                 </div>
 
                 <!-- Generic value -->
@@ -292,7 +292,7 @@
                     <div class="mb-3">
                         <label class="form-label">TTL</label>
                         <input type="number" id="editRecordTtl" name="Ttl" class="form-control" min="0" max="2147483647" step="1" value="3600" required>
-                        <div class="invalid-feedback">300…604800.</div>
+                        <div class="invalid-feedback">@L["Val.TtlRange"].Value</div>
                     </div>
 
                     @Html.AntiForgeryToken()
@@ -354,15 +354,16 @@
 </div>
 
 @section Scripts {
-    <script src="~/js/record-validation.js" asp-append-version="true"></script>
     <script>
         // ========================= LOCALIZATION =========================
         window.i18n = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new
         {
             CopySuccess = L["Copy.Success"].Value,
             CopyFail = L["Copy.Fail"].Value,
-            DelConfirm = L["Del.ConfirmTpl"].Value
+            DelConfirm = L["Del.ConfirmTpl"].Value,
+            RecordFormat = L["Val.RecordFormat"].Value
         }));
     </script>
+    <script src="~/js/record-validation.js" asp-append-version="true"></script>
     <script src="~/js/pages/records.js" asp-append-version="true"></script>
 }

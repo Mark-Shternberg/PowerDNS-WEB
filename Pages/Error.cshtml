@@ -1,23 +1,23 @@
-﻿@page
+@page
 @model ErrorModel
 @{
-    ViewData["Title"] = "Error";
+    ViewData["Title"] = S["Error.Title"];
 }
 
-<h1 class="text-danger">Error.</h1>
-<h2 class="text-danger">An error occurred while processing your request.</h2>
+<h1 class="text-danger">@S["Error.Title"].Value</h1>
+<h2 class="text-danger">@S["Error.Request"].Value</h2>
 
 @if (Model.ShowRequestId)
 {
     <p>
-        <strong>Request ID:</strong> <code>@Model.RequestId</code>
+        <strong>@S["Error.RequestId"].Value:</strong> <code>@Model.RequestId</code>
     </p>
 }
 
-<h3>Development Mode</h3>
+<h3>@S["Error.Development"].Value</h3>
 <p>
-    Swapping to the <strong>Development</strong> environment displays detailed information about the error that occurred.
+    @S["Error.DevelopmentHelp"].Value
 </p>
 <p>
-    <strong>Check database settings: <a href="/settings"> settings page</a>.</strong>
+    @S["Error.Settings"].Value <a asp-page="/settings">@S["Error.OpenSettings"].Value</a>
 </p>

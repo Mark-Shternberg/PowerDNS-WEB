@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -214,7 +214,7 @@ namespace PowerDNS_Web.Pages.zone
                 if (validationError != null || (recordType == "CNAME" && zoneData.Rrsets.Any(r => string.Equals(r.Name, fullDomain, StringComparison.OrdinalIgnoreCase))) ||
                     (recordType != "CNAME" && zoneData.Rrsets.Any(r => string.Equals(r.Name, fullDomain, StringComparison.OrdinalIgnoreCase) && r.Type == "CNAME")))
                 {
-                    TempData["NoteError"] = validationError ?? "CNAME cannot coexist with other records.";
+                    TempData["NoteError"] = _L[validationError ?? "Err.CnameConflict", recordType].Value;
                     return RedirectToPage(new { ZoneName });
                 }
 
@@ -304,7 +304,7 @@ namespace PowerDNS_Web.Pages.zone
 
                 if (type == "SOA")
                 {
-                    TempData["NoteError"] = "The zone SOA cannot be deleted.";
+                    TempData["NoteError"] = _L["Err.DeleteSoa"].Value;
                     return RedirectToPage(new { ZoneName });
                 }
 
@@ -445,13 +445,13 @@ namespace PowerDNS_Web.Pages.zone
 
                 if (!recordSet.Records.Any(r => r.Content == req.OldValue))
                 {
-                    TempData["NoteError"] = "Record changed or was removed. Refresh the page.";
+                    TempData["NoteError"] = _L["Err.StaleRecord"].Value;
                     return RedirectToPage(new { ZoneName });
                 }
                 var validationError = Services.DnsValidation.RecordError(fqdn, EnsureDot(ZoneName!), req.Type!, newRecordContent, req.Ttl ?? recordSet.Ttl);
                 if (validationError != null || remainingRecords.Any(r => r.content == newRecordContent))
                 {
-                    TempData["NoteError"] = validationError ?? _L["Err.RecordExists"].Value;
+                    TempData["NoteError"] = _L[validationError ?? "Err.RecordExists", req.Type].Value;
                     return RedirectToPage(new { ZoneName });
                 }
                 remainingRecords.Add(new { content = newRecordContent, disabled = recordSet.Records.First(r => r.Content == req.OldValue).Disabled });
@@ -537,7 +537,7 @@ namespace PowerDNS_Web.Pages.zone
                 if (currentZone == null || Services.DnsValidation.IsSecondary(currentZone.Kind) ||
                     currentZone.Rrsets.Any(r => string.Equals(r.Name, EnsureDot($"{label}.{ZoneName!.TrimEnd('.')}"), StringComparison.OrdinalIgnoreCase)))
                 {
-                    TempData["NoteError"] = "This name already exists or the zone is read-only.";
+                    TempData["NoteError"] = _L["Err.NameExistsOrReadOnly"].Value;
                     return RedirectToPage(new { ZoneName });
                 }
 

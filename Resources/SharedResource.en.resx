@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -31,5 +31,74 @@
   </data>
   <data name="Nav.Users" xml:space="preserve">
     <value>Users</value>
+  </data>
+  <data name="Axfr.Title" xml:space="preserve">
+    <value>Zone transfer (AXFR)</value>
+  </data>
+  <data name="Axfr.Back" xml:space="preserve">
+    <value>Back to zones</value>
+  </data>
+  <data name="Axfr.Sources" xml:space="preserve">
+    <value>Allowed IP addresses and subnets</value>
+  </data>
+  <data name="Axfr.Help" xml:space="preserve">
+    <value>Enter IPv4 or IPv6 addresses or CIDR subnets separated by commas or new lines. An empty field clears the zone list. Global PowerDNS rules still apply.</value>
+  </data>
+  <data name="Axfr.Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Axfr.InvalidSources" xml:space="preserve">
+    <value>Check the IP addresses and CIDR prefixes in the list.</value>
+  </data>
+  <data name="Axfr.ApiError" xml:space="preserve">
+    <value>The AXFR list could not be processed through the PowerDNS API.</value>
+  </data>
+  <data name="Axfr.Saved" xml:space="preserve">
+    <value>AXFR permissions saved.</value>
+  </data>
+  <data name="Nav.Greeting" xml:space="preserve">
+    <value>Hello, {0}!</value>
+  </data>
+  <data name="Nav.Toggle" xml:space="preserve">
+    <value>Toggle navigation</value>
+  </data>
+  <data name="Nav.ToggleTheme" xml:space="preserve">
+    <value>Toggle theme</value>
+  </data>
+  <data name="Common.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Error.Title" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Error.Request" xml:space="preserve">
+    <value>An error occurred while processing your request.</value>
+  </data>
+  <data name="Error.RequestId" xml:space="preserve">
+    <value>Request ID</value>
+  </data>
+  <data name="Error.Development" xml:space="preserve">
+    <value>Development mode</value>
+  </data>
+  <data name="Error.DevelopmentHelp" xml:space="preserve">
+    <value>The Development environment shows error details.</value>
+  </data>
+  <data name="Error.Settings" xml:space="preserve">
+    <value>Check the database settings.</value>
+  </data>
+  <data name="Error.OpenSettings" xml:space="preserve">
+    <value>Open settings</value>
+  </data>
+  <data name="Error.Internal" xml:space="preserve">
+    <value>An internal server error occurred.</value>
+  </data>
+  <data name="AccessDenied.Title" xml:space="preserve">
+    <value>Access denied</value>
+  </data>
+  <data name="AccessDenied.Text" xml:space="preserve">
+    <value>You do not have permission to access this page.</value>
+  </data>
+  <data name="AccessDenied.Home" xml:space="preserve">
+    <value>Back to the home page</value>
   </data>
 </root>

@@ -79,7 +79,7 @@ Replace `dns.example.org` in the example with your domain. Restrict access to th
 ## Getting started
 
 - Add a DNS zone in the zones section, then open it to manage its records.
-- For a Slave zone, specify the primary server addresses. Configure zone transfer permissions in PowerDNS beforehand.
+- For a Slave zone, specify the primary server addresses. On the primary server, click AXFR next to the zone and add the secondary server IP address.
 - To manage Recursor, enter its API URL and key in the panel settings and enable Recursor support.
 - Create additional accounts in the users section.
 

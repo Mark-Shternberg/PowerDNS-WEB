@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -109,16 +109,16 @@
     <value>Выберите состояние DNSSEC.</value>
   </data>
   <data name="Field.MasterServer" xml:space="preserve">
-    <value>Мастер-сервер</value>
+    <value>Основной сервер</value>
   </data>
   <data name="Field.MasterServer.Invalid" xml:space="preserve">
-    <value>Для Slave-зоны нужен IP мастер-сервера.</value>
+    <value>Укажите IP-адрес основного сервера для вторичной зоны.</value>
   </data>
   <data name="Field.RevPrefix" xml:space="preserve">
     <value>Префикс обратной зоны</value>
   </data>
-  <data name="Field.RevPrefix.HelpHtml" xml:space="preserve">
-    <value>System.Xml.XmlElement</value>
+  <data name="Field.RevPrefix.Help" xml:space="preserve">
+    <value>Укажите первые три октета IPv4-адреса с точкой в конце, например 192.168.0.</value>
   </data>
   <data name="Field.RevPrefix.Invalid" xml:space="preserve">
     <value>Введите префикс вида 192.168.0.</value>
@@ -213,7 +213,7 @@
     <value>Домен</value>
   </data>
   <data name="Th.Master" xml:space="preserve">
-    <value>Мастер</value>
+    <value>Основной сервер</value>
   </data>
   <data name="Th.Serial" xml:space="preserve">
     <value>Серийный</value>
@@ -224,12 +224,45 @@
 
   <!-- ========================= TYPE ========================= -->
   <data name="Type.Master" xml:space="preserve">
-    <value>Master</value>
+    <value>Основная</value>
   </data>
   <data name="Type.Native" xml:space="preserve">
-    <value>Native</value>
+    <value>Обычная (Native)</value>
   </data>
   <data name="Type.Slave" xml:space="preserve">
-    <value>Slave</value>
+    <value>Вторичная</value>
+  </data>
+  <data name="Keys.Empty" xml:space="preserve">
+    <value>Ключи DNSSEC не найдены.</value>
+  </data>
+  <data name="Keys.Id" xml:space="preserve">
+    <value>ID ключа</value>
+  </data>
+  <data name="Keys.Unknown" xml:space="preserve">
+    <value>Неизвестно</value>
+  </data>
+  <data name="Keys.Bits" xml:space="preserve">
+    <value>бит</value>
+  </data>
+  <data name="Keys.NoDnskey" xml:space="preserve">
+    <value>DNSKEY недоступен</value>
+  </data>
+  <data name="Keys.DsRecords" xml:space="preserve">
+    <value>Записи DS</value>
+  </data>
+  <data name="Keys.NoDs" xml:space="preserve">
+    <value>Записи DS отсутствуют</value>
+  </data>
+  <data name="Keys.Copy" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="Keys.Copied" xml:space="preserve">
+    <value>Скопировано в буфер обмена</value>
+  </data>
+  <data name="Keys.CopyFailed" xml:space="preserve">
+    <value>Не удалось скопировать в буфер обмена</value>
+  </data>
+  <data name="Keys.LoadFailed" xml:space="preserve">
+    <value>Не удалось загрузить ключи DNSSEC.</value>
   </data>
 </root>

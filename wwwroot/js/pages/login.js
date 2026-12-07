@@ -22,7 +22,9 @@
             const isText = pw.type === 'text';
             pw.type = isText ? 'password' : 'text';
             btn.setAttribute('aria-pressed', isText ? 'false' : 'true');
-            btn.setAttribute('title', isText ? T.showPw : T.hidePw);
+            const label = isText ? T.showPw : T.hidePw;
+            btn.setAttribute('title', label);
+            btn.setAttribute('aria-label', label);
             const icon = btn.querySelector('i');
             if (icon) { icon.classList.toggle('fa-eye'); icon.classList.toggle('fa-eye-slash'); }
         });
@@ -84,8 +86,8 @@
                 const target = (returnUrl && /^\/(?!\/)/.test(returnUrl)) ? returnUrl : '/';
                 setTimeout(() => { window.location.href = target; }, 900);
             } else {
-                const msg = (result && result.message) ? String(result.message) : 'Unknown error';
-                notify('danger', T.errPrefix + msg);
+                const message = result?.message ? `${T.errPrefix.trim()} ${result.message}` : T.unexpectedError;
+                notify('danger', message);
                 setBusy(false);
             }
         } catch {

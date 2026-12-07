@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -59,5 +59,20 @@
   </data>
   <data name="Login_SuccessRedirect" xml:space="preserve">
     <value>Signed in! Redirecting...</value>
+  </data>
+  <data name="Login_CheckDatabase" xml:space="preserve">
+    <value>Could not connect to the database. Check the connection settings in appsettings.json.</value>
+  </data>
+  <data name="Login_AccountCreated" xml:space="preserve">
+    <value>Account created and signed in.</value>
+  </data>
+  <data name="Login_InvalidCredentials" xml:space="preserve">
+    <value>Incorrect username or password.</value>
+  </data>
+  <data name="Login_DatabaseError" xml:space="preserve">
+    <value>A database error occurred.</value>
+  </data>
+  <data name="Login_UnexpectedError" xml:space="preserve">
+    <value>Something went wrong while signing in.</value>
   </data>
 </root>

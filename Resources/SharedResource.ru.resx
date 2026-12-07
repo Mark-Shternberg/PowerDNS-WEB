@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -15,7 +15,7 @@
 
   <!-- ========================= NAV ========================= -->
   <data name="Nav.Authoritative" xml:space="preserve">
-    <value>Авторитарный DNS</value>
+    <value>Авторитетный DNS</value>
   </data>
   <data name="Nav.Logout" xml:space="preserve">
     <value>Выйти</value>
@@ -31,5 +31,74 @@
   </data>
   <data name="Nav.Users" xml:space="preserve">
     <value>Пользователи</value>
+  </data>
+  <data name="Axfr.Title" xml:space="preserve">
+    <value>Передача зоны (AXFR)</value>
+  </data>
+  <data name="Axfr.Back" xml:space="preserve">
+    <value>К списку зон</value>
+  </data>
+  <data name="Axfr.Sources" xml:space="preserve">
+    <value>Разрешённые IP-адреса и подсети</value>
+  </data>
+  <data name="Axfr.Help" xml:space="preserve">
+    <value>Введите IPv4, IPv6 или подсети CIDR через запятую или с новой строки. Пустое поле очищает список зоны. Глобальные правила PowerDNS продолжают действовать.</value>
+  </data>
+  <data name="Axfr.Save" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="Axfr.InvalidSources" xml:space="preserve">
+    <value>Проверьте IP-адреса и префиксы CIDR в списке.</value>
+  </data>
+  <data name="Axfr.ApiError" xml:space="preserve">
+    <value>Не удалось обработать список AXFR через API PowerDNS.</value>
+  </data>
+  <data name="Axfr.Saved" xml:space="preserve">
+    <value>Разрешения AXFR сохранены.</value>
+  </data>
+  <data name="Nav.Greeting" xml:space="preserve">
+    <value>Здравствуйте, {0}!</value>
+  </data>
+  <data name="Nav.Toggle" xml:space="preserve">
+    <value>Показать или скрыть меню</value>
+  </data>
+  <data name="Nav.ToggleTheme" xml:space="preserve">
+    <value>Переключить тему</value>
+  </data>
+  <data name="Common.Close" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="Error.Title" xml:space="preserve">
+    <value>Ошибка</value>
+  </data>
+  <data name="Error.Request" xml:space="preserve">
+    <value>При обработке запроса произошла ошибка.</value>
+  </data>
+  <data name="Error.RequestId" xml:space="preserve">
+    <value>Идентификатор запроса</value>
+  </data>
+  <data name="Error.Development" xml:space="preserve">
+    <value>Режим разработки</value>
+  </data>
+  <data name="Error.DevelopmentHelp" xml:space="preserve">
+    <value>В режиме Development отображаются подробности ошибки.</value>
+  </data>
+  <data name="Error.Settings" xml:space="preserve">
+    <value>Проверьте настройки базы данных.</value>
+  </data>
+  <data name="Error.OpenSettings" xml:space="preserve">
+    <value>Открыть настройки</value>
+  </data>
+  <data name="Error.Internal" xml:space="preserve">
+    <value>Внутренняя ошибка сервера.</value>
+  </data>
+  <data name="AccessDenied.Title" xml:space="preserve">
+    <value>Доступ запрещён</value>
+  </data>
+  <data name="AccessDenied.Text" xml:space="preserve">
+    <value>У вас нет прав для доступа к этой странице.</value>
+  </data>
+  <data name="AccessDenied.Home" xml:space="preserve">
+    <value>Вернуться на главную</value>
   </data>
 </root>

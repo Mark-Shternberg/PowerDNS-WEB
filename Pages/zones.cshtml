@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model PowerDNS_Web.Pages.ZonesModel
 @inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer L
 @{
@@ -119,6 +119,12 @@
                                     <i class="fa fa-edit"></i> @L["Btn.Edit"].Value
                                 </button>
 
+                                @if (User.IsInRole("Administrator") && !string.IsNullOrEmpty(zone.name))
+                                {
+                                    <a asp-page="/zone/Axfr" asp-route-zoneName="@zone.name"
+                                       class="btn btn-sm btn-outline-secondary" title="@S["Axfr.Title"]">AXFR</a>
+                                }
+
                                 <button type="button"
                                         class="btn btn-sm btn-delete btn-danger"
                                         data-bs-toggle="modal"
@@ -169,7 +175,7 @@
                     <div class="mb-3 d-none" id="reverse-block">
                         <label for="reverse-prefix" class="form-label">@L["Field.RevPrefix"].Value <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="reverse-prefix" name="revprefix" placeholder="192.168.0." />
-                        <div class="form-text">@L["Field.RevPrefix.HelpHtml"].Value</div>
+                        <div class="form-text">@L["Field.RevPrefix.Help"].Value</div>
                         <div class="invalid-feedback">@L["Field.RevPrefix.Invalid"].Value</div>
                     </div>
 
@@ -236,7 +242,19 @@
 </div>
 
 <!-- DNSSEC KEYS MODAL (CENTERED) -->
-<div class="modal fade" id="dnssecKeysModal" tabindex="-1" aria-labelledby="dnssecKeysLabel" aria-hidden="true">
+<div class="modal fade" id="dnssecKeysModal" tabindex="-1" aria-labelledby="dnssecKeysLabel" aria-hidden="true"
+     data-loading="@L["Common.Loading"].Value"
+     data-empty="@L["Keys.Empty"].Value"
+     data-key-id="@L["Keys.Id"].Value"
+     data-unknown="@L["Keys.Unknown"].Value"
+     data-bits="@L["Keys.Bits"].Value"
+     data-no-dnskey="@L["Keys.NoDnskey"].Value"
+     data-ds-records="@L["Keys.DsRecords"].Value"
+     data-no-ds="@L["Keys.NoDs"].Value"
+     data-copy="@L["Keys.Copy"].Value"
+     data-copied="@L["Keys.Copied"].Value"
+     data-copy-failed="@L["Keys.CopyFailed"].Value"
+     data-load-failed="@L["Keys.LoadFailed"].Value">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-warning">

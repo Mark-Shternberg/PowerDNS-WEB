@@ -1,8 +1,9 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Localization;
 using MySqlConnector;
 using PowerDNS_Web.Services.DB;
 
@@ -12,14 +13,14 @@ namespace PowerDNS_Web.Pages
     {
         // ========================= DEPENDENCIES =========================
         private readonly ILogger<loginModel> _logger;
-        private readonly IConfiguration _configuration;
+        private readonly IStringLocalizer _L;
         private readonly ApplicationDatabase _database;
 
         // ========================= CONSTRUCTION =========================
-        public loginModel(ILogger<loginModel> logger, ApplicationDatabase database, IConfiguration configuration)
+        public loginModel(ILogger<loginModel> logger, ApplicationDatabase database, IStringLocalizerFactory localizers)
         {
             _logger = logger;
-            _configuration = configuration;
+            _L = localizers.Create("Pages.login", typeof(loginModel).Assembly.GetName().Name!);
             _database = database;
         }
 
@@ -60,7 +61,7 @@ namespace PowerDNS_Web.Pages
                 string.IsNullOrWhiteSpace(loginRequest.username) ||
                 string.IsNullOrWhiteSpace(loginRequest.password))
             {
-                return new JsonResult(new { success = false, message = "Логин и пароль обязательны." });
+                return new JsonResult(new { success = false, message = _L["Login_Required"].Value });
             }
 
             var username = loginRequest.username.Trim();
@@ -88,7 +89,7 @@ namespace PowerDNS_Web.Pages
                         await insert.ExecuteNonQueryAsync();
 
                         await SignInAsync(username, "Administrator");
-                        return new JsonResult(new { success = true, message = "Пользователь создан и авторизован.", redirect });
+                        return new JsonResult(new { success = true, message = _L["Login_AccountCreated"].Value, redirect });
                     }
                 }
 
@@ -109,17 +110,17 @@ namespace PowerDNS_Web.Pages
                     }
                 }
 
-                return new JsonResult(new { success = false, message = "Неверный логин или пароль." });
+                return new JsonResult(new { success = false, message = _L["Login_InvalidCredentials"].Value });
             }
             catch (MySqlException ex)
             {
                 _logger.LogError(ex, "MySQL error during login");
-                return new JsonResult(new { success = false, message = "Ошибка базы данных." });
+                return new JsonResult(new { success = false, message = _L["Login_DatabaseError"].Value });
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "General error during login");
-                return new JsonResult(new { success = false, message = "Внутренняя ошибка." });
+                return new JsonResult(new { success = false, message = _L["Login_UnexpectedError"].Value });
             }
         }
 

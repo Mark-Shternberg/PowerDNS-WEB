@@ -10,7 +10,7 @@ async function fetchPDNSLogs() {
         });
 
         const data = await response.json();
-        document.getElementById("authoritativeLogs").innerText = data.authoritativeLogs || L.NoLogs;
+        document.getElementById("authoritativeLogs").innerText = response.ok && data.success ? (data.authoritativeLogs || L.NoLogs) : L.FetchError;
     } catch (error) {
         console.error("Failed to load logs:", error);
         document.getElementById("authoritativeLogs").innerText = L.FetchError;

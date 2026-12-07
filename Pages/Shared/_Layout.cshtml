@@ -1,4 +1,4 @@
-﻿@{
+@{
     // ========================= GET VERSION =========================
     @using System.Reflection;
     @using Microsoft.AspNetCore.Mvc;
@@ -68,7 +68,7 @@
                 </a> <span class="me-2 badge text-bg-secondary align-middle">@version</span>
 
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
-                        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                        aria-controls="mainNav" aria-expanded="false" aria-label="@S["Nav.Toggle"].Value">
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
@@ -114,7 +114,7 @@
                         @if (User?.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item d-none d-lg-block">
-                                <span class="nav-link disabled small">Hello, @User.Identity!.Name!</span>
+                                <span class="nav-link disabled small">@S["Nav.Greeting", User.Identity!.Name!].Value</span>
                             </li>
                             <li class="nav-item">
                                 <form method="post" asp-page="/logout" class="d-inline">
@@ -127,7 +127,7 @@
                         <!-- ========================= THEME TOGGLE ========================= -->
                         <li class="nav-item">
                             <!-- NOTE: USE FA5-LIKE CLASSES FOR COMPAT; AVOID MIXING fa-solid -->
-                            <button id="themeToggle" class="btn btn-sm btn-chrome" type="button" title="Toggle theme" aria-label="Toggle theme" aria-pressed="false">
+                            <button id="themeToggle" class="btn btn-sm btn-chrome" type="button" title="@S["Nav.ToggleTheme"].Value" aria-label="@S["Nav.ToggleTheme"].Value" aria-pressed="false">
                                 <i class="fa fa-moon" id="themeIcon"></i>
                             </button>
                         </li>
@@ -154,13 +154,13 @@
     </footer>
 
     <!-- ========================= TOASTS CONTAINER (SERVER-SIDE TEMPDATA & CLIENT-SIDE API) ========================= -->
-    <div id="toastContainer" class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:1080">
+    <div id="toastContainer" data-close-label="@S["Common.Close"].Value" class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:1080">
         @if (TempData["NoteInfo"] is string infoMsg)
         {
             <div class="toast text-bg-info border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
                 <div class="d-flex">
                     <div class="toast-body"><i class="fa fa-info-circle me-2"></i>@infoMsg</div>
-                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="@S["Common.Close"].Value"></button>
                 </div>
             </div>
         }
@@ -169,7 +169,7 @@
             <div class="toast text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="4000">
                 <div class="d-flex">
                     <div class="toast-body"><i class="fa fa-check-circle me-2"></i>@okMsg</div>
-                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="@S["Common.Close"].Value"></button>
                 </div>
             </div>
         }
@@ -178,7 +178,7 @@
             <div class="toast text-bg-warning border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="5000">
                 <div class="d-flex">
                     <div class="toast-body"><i class="fa fa-exclamation-triangle me-2"></i>@warnMsg</div>
-                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="@S["Common.Close"].Value"></button>
                 </div>
             </div>
         }
@@ -187,7 +187,7 @@
             <div class="toast text-bg-danger border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="7000">
                 <div class="d-flex">
                     <div class="toast-body"><i class="fa fa-times-circle me-2"></i>@errMsg</div>
-                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="@S["Common.Close"].Value"></button>
                 </div>
             </div>
         }

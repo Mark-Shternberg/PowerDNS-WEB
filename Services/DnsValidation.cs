@@ -39,44 +39,45 @@ public static class DnsValidation
         owner.EndsWith("." + zone, StringComparison.OrdinalIgnoreCase);
 
     // ========================= RECORD CONTENT =========================
+    // Returns a resource key for the validation error.
     public static string? RecordError(string name, string zone, string type, string content, int ttl)
     {
-        if (!IsName(name, true) || !IsWithin(name, zone)) return "Record name must belong to this zone.";
-        if (ttl < 0) return "TTL must be a non-negative integer.";
+        if (!IsName(name, true) || !IsWithin(name, zone)) return "Val.RecordOwner";
+        if (ttl < 0) return "Val.RecordTtl";
         if (string.IsNullOrWhiteSpace(content) || content.Contains('\n') || content.Contains('\r'))
-            return "Record content is required and must be a single line.";
+            return "Val.RecordContent";
         if (type is "A" or "AAAA")
         {
             if (!IPAddress.TryParse(content, out var ip) ||
                 ip.AddressFamily != (type == "A" ? AddressFamily.InterNetwork : AddressFamily.InterNetworkV6))
-                return "Invalid " + type + " address.";
+                return "Val.RecordFormat";
         }
         else if (type is "NS" or "CNAME" or "PTR")
         {
-            if (!IsName(content) || !content.EndsWith('.')) return "Target must be a fully qualified DNS name.";
-            if (type == "CNAME" && name.Equals(zone, StringComparison.OrdinalIgnoreCase)) return "A zone apex cannot be a CNAME.";
+            if (!IsName(content) || !content.EndsWith('.')) return "Val.RecordTarget";
+            if (type == "CNAME" && name.Equals(zone, StringComparison.OrdinalIgnoreCase)) return "Val.RecordCnameApex";
         }
         else if (type is "MX" or "SRV")
         {
             var fields = content.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             int numbers = type == "MX" ? 1 : 3;
             if (fields.Length != numbers + 1 || fields.Take(numbers).Any(x => !ushort.TryParse(x, out _)) ||
-                !IsName(fields.Last()) || !fields.Last().EndsWith('.')) return "Invalid priority, weight, port or target.";
+                !IsName(fields.Last()) || !fields.Last().EndsWith('.')) return "Val.RecordPriority";
         }
         else if (type == "SOA")
         {
             var fields = content.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             if (!name.Equals(zone, StringComparison.OrdinalIgnoreCase) || fields.Length != 7 ||
                 !IsName(fields[0]) || !IsName(fields[1]) || fields.Skip(2).Any(x => !uint.TryParse(x, out _)))
-                return "Invalid SOA record.";
+                return "Val.RecordSoa";
         }
         else if (type == "HTTPS")
         {
             var fields = content.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             if (fields.Length < 2 || !ushort.TryParse(fields[0], out _) || !IsName(fields[1]))
-                return "HTTPS requires a priority and target, followed by optional service parameters.";
+                return "Val.RecordHttps";
         }
-        else if (type != "TXT") return "Unsupported record type.";
+        else if (type != "TXT") return "Val.RecordType";
         return null;
     }
 }

@@ -94,7 +94,7 @@
         const uiNsRaw = document.getElementById('pdnsSoaNs')?.value.trim() || "";
         const nsErr = uiNsRaw ? validateHostFqdnOrErrorText(uiNsRaw) : "";
         if (nsErr) {
-            showToast('warning', M.soaNsInvalid || 'SOA Primary NS: invalid host.');
+            showToast('warning', M.soaNsInvalid);
             btn.disabled = false; return;
         }
         const nsWithDot = ensureTrailingDot(uiNsRaw);
@@ -107,7 +107,7 @@
             ? emailInput.checkValidity()
             : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(uiEmail));
         if (!emailValid) {
-            showToast('warning', M.soaEmailInvalid || 'SOA Admin Email: invalid email.');
+            showToast('warning', M.soaEmailInvalid);
             btn.disabled = false; return;
         }
         const soaMailRname = emailToRname(uiEmail);
@@ -137,19 +137,19 @@
 
         // ========================= ВАЛИДАЦИЯ =========================
         if (!settingsData.MySQL.Server || !settingsData.MySQL.User || !settingsData.MySQL.Database) {
-            showToast('warning', M.mysqlRequired || 'MySQL: server, user and database are required.');
+            showToast('warning', M.mysqlRequired);
             btn.disabled = false; return;
         }
         if (!isHttpUrl(settingsData.PowerDNS.Url)) {
-            showToast('warning', M.pdnsUrlBad || 'PowerDNS: API URL must be http(s)://…');
+            showToast('warning', M.pdnsUrlBad);
             btn.disabled = false; return;
         }
         if (!mustIPv4OrEmpty(settingsData.PowerDNS.Default_A)) {
-            showToast('warning', M.defaultAInvalid || 'Default A record: invalid IPv4.');
+            showToast('warning', M.defaultAInvalid);
             btn.disabled = false; return;
         }
         if (settingsData.Recursor.Enabled === 'Enabled' && !isHttpUrl(settingsData.Recursor.Url)) {
-            showToast('warning', M.recursorUrlBad || 'Recursor: URL must be http(s)://…');
+            showToast('warning', M.recursorUrlBad);
             btn.disabled = false; return;
         }
 
@@ -165,12 +165,13 @@
             });
             const payload = await response.json();
             if (!response.ok || payload?.success === false) {
-                throw new Error(payload?.message || M.saveFail || 'Save failed.');
+                showToast('danger', payload?.message || M.saveFail);
+                return;
             }
-            showToast('success', payload?.message || M.saveOk || 'Settings saved');
+            showToast('success', payload?.message || M.saveOk);
         } catch (err) {
             console.error(err);
-            showToast('danger', err.message || M.saveFail || 'Save failed.');
+            showToast('danger', M.saveFail);
         } finally {
             btn.disabled = false;
         }

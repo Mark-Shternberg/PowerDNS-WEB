@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -114,7 +114,7 @@
     <value>Запись не найдена.</value>
   </data>
   <data name="Err.SecondaryReadOnly" xml:space="preserve">
-    <value>Slave-зона доступна только для чтения. Изменяйте записи на primary-сервере.</value>
+    <value>Вторичная зона доступна только для чтения. Изменяйте записи на основном сервере.</value>
   </data>
   <data name="Err.UpdateRecordApi" xml:space="preserve">
     <value>Ошибка обновления записи: {0}</value>
@@ -265,5 +265,53 @@
   </data>
   <data name="Val.ValueRequired" xml:space="preserve">
     <value>Укажите значение.</value>
+  </data>
+  <data name="Zone.SecondaryNotice" xml:space="preserve">
+    <value>Вторичная зона. Записи передаются с основного сервера и здесь доступны только для просмотра.</value>
+  </data>
+  <data name="Val.TtlRange" xml:space="preserve">
+    <value>Укажите TTL от 0 до 2147483647 секунд.</value>
+  </data>
+  <data name="Val.RecordFormat" xml:space="preserve">
+    <value>Проверьте формат значения для записи {0}.</value>
+  </data>
+  <data name="Err.CnameConflict" xml:space="preserve">
+    <value>Запись CNAME не может находиться под тем же именем, что и другие записи.</value>
+  </data>
+  <data name="Err.DeleteSoa" xml:space="preserve">
+    <value>Запись SOA зоны удалить нельзя.</value>
+  </data>
+  <data name="Err.StaleRecord" xml:space="preserve">
+    <value>Запись изменилась или была удалена. Обновите страницу.</value>
+  </data>
+  <data name="Err.NameExistsOrReadOnly" xml:space="preserve">
+    <value>Имя уже существует или зона доступна только для просмотра.</value>
+  </data>
+  <data name="Val.RecordOwner" xml:space="preserve">
+    <value>Имя записи должно принадлежать этой зоне.</value>
+  </data>
+  <data name="Val.RecordTtl" xml:space="preserve">
+    <value>TTL должен быть целым неотрицательным числом.</value>
+  </data>
+  <data name="Val.RecordContent" xml:space="preserve">
+    <value>Укажите значение записи в одной строке.</value>
+  </data>
+  <data name="Val.RecordTarget" xml:space="preserve">
+    <value>Укажите полное доменное имя с точкой в конце.</value>
+  </data>
+  <data name="Val.RecordCnameApex" xml:space="preserve">
+    <value>Запись CNAME нельзя создавать в корне зоны.</value>
+  </data>
+  <data name="Val.RecordPriority" xml:space="preserve">
+    <value>Проверьте приоритет, вес, порт и доменное имя назначения.</value>
+  </data>
+  <data name="Val.RecordSoa" xml:space="preserve">
+    <value>Проверьте поля записи SOA.</value>
+  </data>
+  <data name="Val.RecordHttps" xml:space="preserve">
+    <value>Укажите приоритет, адрес назначения и при необходимости параметры службы для записи HTTPS.</value>
+  </data>
+  <data name="Val.RecordType" xml:space="preserve">
+    <value>Тип записи не поддерживается.</value>
   </data>
 </root>

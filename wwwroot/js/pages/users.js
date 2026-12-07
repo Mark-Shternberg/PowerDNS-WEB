@@ -35,12 +35,16 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
         });
 
         const data = await resp.json();
-        if (!resp.ok || !data?.success) throw new Error(data?.message || T.regError);
+        if (!resp.ok || !data?.success) {
+            showToast('danger', data?.message || T.regError);
+            return;
+        }
 
         showToast('success', T.userAdded);
         setTimeout(() => location.reload(), 600);
     } catch (err) {
-        showToast('danger', err.message || T.regError);
+        console.error(err);
+        showToast('danger', T.regError);
     } finally {
         document.getElementById('btn-save').disabled = false;
     }
@@ -113,13 +117,16 @@ async function onSave(btn) {
         });
 
         const data = await resp.json();
-        if (!resp.ok || !data?.success) throw new Error(data?.message || T.saveError);
+        if (!resp.ok || !data?.success) {
+            showToast('danger', data?.message || T.saveError);
+            return;
+        }
 
         showToast('success', T.saveOk);
         // UPDATE ROW UI
         row.querySelector('.js-password-editor').value = '';
         row.querySelector('.js-password-editor').hidden = true;
-        row.querySelector('.js-role-display').textContent = role;
+        row.querySelector('.js-role-display').textContent = row.querySelector('.js-role-editor').selectedOptions[0].textContent;
         row.querySelector('.js-role-display').hidden = false;
         row.querySelector('.js-role-editor').hidden = true;
 
@@ -129,7 +136,8 @@ async function onSave(btn) {
         row.querySelector('.btn-delete').hidden = false;
 
     } catch (err) {
-        showToast('danger', err.message || T.saveError);
+        console.error(err);
+        showToast('danger', T.saveError);
     } finally {
         btn.disabled = false;
     }
@@ -171,7 +179,10 @@ async function confirmDelete() {
         });
 
         const data = await resp.json();
-        if (!resp.ok || !data?.success) throw new Error(data?.message || T.deletionError);
+        if (!resp.ok || !data?.success) {
+            showToast('danger', data?.message || T.deletionError);
+            return;
+        }
 
         // CLOSE MODAL + REMOVE ROW + TOAST
         bootstrap.Modal.getInstance(document.getElementById('confirmModal'))?.hide();
@@ -179,6 +190,7 @@ async function confirmDelete() {
         showToast('success', `${T.deletedPrefix} "${username}".`);
 
     } catch (err) {
-        showToast('danger', err.message || T.deletionError);
+        console.error(err);
+        showToast('danger', T.deletionError);
     }
 }

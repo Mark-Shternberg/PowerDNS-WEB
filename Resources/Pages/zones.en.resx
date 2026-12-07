@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -109,16 +109,16 @@
     <value>Please choose DNSSEC state.</value>
   </data>
   <data name="Field.MasterServer" xml:space="preserve">
-    <value>Master server</value>
+    <value>Primary server</value>
   </data>
   <data name="Field.MasterServer.Invalid" xml:space="preserve">
-    <value>Master server IP is required for Slave zone.</value>
+    <value>Enter the primary server IP address for the secondary zone.</value>
   </data>
   <data name="Field.RevPrefix" xml:space="preserve">
     <value>Reverse prefix</value>
   </data>
-  <data name="Field.RevPrefix.HelpHtml" xml:space="preserve">
-    <value>System.Xml.XmlElement</value>
+  <data name="Field.RevPrefix.Help" xml:space="preserve">
+    <value>Enter the first three IPv4 octets followed by a dot, for example 192.168.0.</value>
   </data>
   <data name="Field.RevPrefix.Invalid" xml:space="preserve">
     <value>Please enter reverse prefix like 192.168.0.</value>
@@ -213,7 +213,7 @@
     <value>Domain</value>
   </data>
   <data name="Th.Master" xml:space="preserve">
-    <value>Master</value>
+    <value>Primary server</value>
   </data>
   <data name="Th.Serial" xml:space="preserve">
     <value>Serial</value>
@@ -224,12 +224,45 @@
 
   <!-- ========================= TYPE ========================= -->
   <data name="Type.Master" xml:space="preserve">
-    <value>Master</value>
+    <value>Primary</value>
   </data>
   <data name="Type.Native" xml:space="preserve">
     <value>Native</value>
   </data>
   <data name="Type.Slave" xml:space="preserve">
-    <value>Slave</value>
+    <value>Secondary</value>
+  </data>
+  <data name="Keys.Empty" xml:space="preserve">
+    <value>No DNSSEC keys found.</value>
+  </data>
+  <data name="Keys.Id" xml:space="preserve">
+    <value>Key ID</value>
+  </data>
+  <data name="Keys.Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Keys.Bits" xml:space="preserve">
+    <value>bits</value>
+  </data>
+  <data name="Keys.NoDnskey" xml:space="preserve">
+    <value>DNSKEY unavailable</value>
+  </data>
+  <data name="Keys.DsRecords" xml:space="preserve">
+    <value>DS records</value>
+  </data>
+  <data name="Keys.NoDs" xml:space="preserve">
+    <value>No DS records available</value>
+  </data>
+  <data name="Keys.Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Keys.Copied" xml:space="preserve">
+    <value>Copied to clipboard</value>
+  </data>
+  <data name="Keys.CopyFailed" xml:space="preserve">
+    <value>Could not copy to clipboard</value>
+  </data>
+  <data name="Keys.LoadFailed" xml:space="preserve">
+    <value>Could not load DNSSEC keys.</value>
   </data>
 </root>

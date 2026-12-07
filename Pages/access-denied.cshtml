@@ -1,15 +1,15 @@
-﻿@page
+@page
 @model PowerDNS_Web.Pages.access_deniedModel
 @{
     Layout = null;
 }
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Доступ запрещён</title>
+    <title>@S["AccessDenied.Title"].Value</title>
     <style>
         body {
             text-align: center;
@@ -29,8 +29,8 @@
     </style>
 </head>
 <body>
-    <h1>Доступ запрещён</h1>
-    <p>У вас нет прав для доступа к этой странице.</p>
-    <p><a href="/">Вернуться на главную</a></p>
+    <h1>@S["AccessDenied.Title"].Value</h1>
+    <p>@S["AccessDenied.Text"].Value</p>
+    <p><a href="/">@S["AccessDenied.Home"].Value</a></p>
 </body>
 </html>
