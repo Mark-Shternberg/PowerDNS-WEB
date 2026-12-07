@@ -1,0 +1,220 @@
+#!/bin/bash
+set -euo pipefail
+
+die() { echo "$*" >&2; exit 1; }
+
+config=/opt/medvedev-it/powerdns-web/appsettings.json
+state_dir=/var/lib/powerdns-web
+secrets="$state_dir/provision.json"
+marker="$state_dir/configured"
+pdns_config=/etc/powerdns/pdns.d/zz-powerdns-web.conf
+schema=/usr/share/pdns-backend-mysql/schema/schema.mysql.sql
+api_url=http://127.0.0.1:8081
+guard=/run/systemd/system/pdns.service.d/90-powerdns-web-install.conf
+umask 077
+
+remove_guard() {
+  if [[ -f "$guard" ]] && grep -qxF "ConditionPathExists=!$guard" "$guard"; then
+    rm -f -- "$guard"
+    systemctl daemon-reload
+  fi
+}
+
+check_pdns() {
+  local tcp udp pdns_unit file checksum
+  tcp="$(ss -H -ltnp '( sport = :53 or sport = :8081 or sport = :5000 )')"
+  udp="$(ss -H -aunp 'sport = :53')"
+  if [[ -n "$tcp$udp" ]]; then
+    [[ -z "$tcp" ]] || printf 'TCP\n%s\n' "$tcp" >&2
+    [[ -z "$udp" ]] || printf 'UDP\n%s\n' "$udp" >&2
+    die "PowerDNS Web setup stopped. Required ports are occupied."
+  fi
+  if systemctl is-active --quiet pdns.service; then
+    die "pdns.service is already active. PowerDNS Web setup stopped."
+  fi
+  case "$(systemctl is-enabled pdns.service 2>/dev/null || true)" in
+    masked|masked-runtime) die "pdns.service is masked. PowerDNS Web setup stopped." ;;
+  esac
+  pdns_unit="$(systemctl show pdns.service -p FragmentPath -p DropInPaths --value)"
+  pdns_unit="${pdns_unit//"$guard"/}"
+  case "$pdns_unit" in
+    *'/etc/systemd/'*|*'/run/systemd/'*) die "Existing systemd override for pdns.service. PowerDNS Web setup stopped." ;;
+  esac
+
+  # A previous install may have left the distro BIND backend installed.
+  local -A stock_files=()
+  while read -r file checksum _; do
+    [[ "$file" != /etc/powerdns/* ]] || stock_files["$file"]="$checksum"
+  done < <(dpkg-query -W -f='${Conffiles}\n' pdns-server pdns-backend-bind 2>/dev/null || true)
+  while IFS= read -r -d '' file; do
+    if [[ "$file" == "$pdns_config" && -f "$secrets" && ! -L "$file" ]]; then
+      continue
+    fi
+    [[ -n "${stock_files[$file]:-}" && ! -L "$file" ]] ||
+      die "Existing PowerDNS configuration: $file. PowerDNS Web setup stopped."
+    read -r checksum _ < <(md5sum -- "$file")
+    [[ "$checksum" == "${stock_files[$file]}" ]] ||
+      die "Existing PowerDNS configuration: $file. PowerDNS Web setup stopped."
+  done < <(find /etc/powerdns \( -type f -o -type l \) -print0)
+}
+
+db_root() {
+  mariadb --no-defaults --protocol=socket --user=root --connect-timeout=5 \
+    --batch --skip-column-names "$@"
+}
+
+db_login() {
+  local host="$1" user="$2" password="$3"
+  shift 3
+  MYSQL_PWD="$password" mariadb --no-defaults --protocol=TCP --host="$host" --user="$user" \
+    --connect-timeout=5 --batch --skip-column-names "$@"
+}
+
+require_unused_database() {
+  local name="$1" existing
+  existing="$(db_root -e "SELECT COUNT(*) FROM mysql.user WHERE User='$name';
+    SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='$name';")"
+  [[ "$existing" == $'0\n0' ]] || die "Database or account '$name' already exists with unknown credentials."
+}
+
+create_database() {
+  local name="$1" password="$2"
+  # Verify the password before granting access to an account found during a retry.
+  db_root <<SQL
+CREATE USER IF NOT EXISTS '$name'@'localhost' IDENTIFIED BY '$password';
+SQL
+  db_login localhost "$name" "$password" -e 'SELECT 1' >/dev/null
+  db_root -e "CREATE DATABASE IF NOT EXISTS $name CHARACTER SET utf8mb4;
+    GRANT ALL PRIVILEGES ON $name.* TO '$name'@'localhost';"
+}
+
+prepare() {
+  local app_password app_host app_user app_db
+  db_root -e 'SELECT 1' >/dev/null ||
+    die "Cannot connect to local MariaDB as root over its Unix socket. Check mariadb.service."
+  [[ -f "$schema" ]] || die "PowerDNS MySQL schema is missing. Check pdns-backend-mysql."
+  app_password="$(jq -r '.MySQLConnection.Password // ""' "$config")"
+  if [[ ! -f "$secrets" ]]; then
+    [[ -n "$app_password" ]] || require_unused_database powerdnsweb
+    require_unused_database powerdns_web_dns
+    export GENERATED_APP_PASSWORD GENERATED_DNS_PASSWORD GENERATED_API_KEY
+    GENERATED_APP_PASSWORD="$(openssl rand -hex 24)"
+    GENERATED_DNS_PASSWORD="$(openssl rand -hex 24)"
+    GENERATED_API_KEY="$(openssl rand -hex 32)"
+    temporary="$(mktemp "$state_dir/.provision.XXXXXX")"
+    jq -n '{appPassword:env.GENERATED_APP_PASSWORD, dnsPassword:env.GENERATED_DNS_PASSWORD, apiKey:env.GENERATED_API_KEY}' > "$temporary"
+    mv -T -- "$temporary" "$secrets"
+    unset GENERATED_APP_PASSWORD GENERATED_DNS_PASSWORD GENERATED_API_KEY
+  fi
+  local dns_password api_key
+  dns_password="$(jq -er '.dnsPassword | select(test("^[a-f0-9]{48}$"))' "$secrets")"
+  api_key="$(jq -er '.apiKey | select(test("^[a-f0-9]{64}$"))' "$secrets")"
+
+  if [[ -z "$app_password" ]]; then
+    app_password="$(jq -er '.appPassword | select(test("^[a-f0-9]{48}$"))' "$secrets")"
+    app_host=localhost app_user=powerdnsweb app_db=powerdnsweb
+    create_database "$app_db" "$app_password"
+  else
+    # The 2.1.1 wizard stored the panel's credentials before asking for the API key.
+    app_host="$(jq -er '.MySQLConnection.Server' "$config")"
+    app_user="$(jq -er '.MySQLConnection.User' "$config")"
+    app_db="$(jq -er '.MySQLConnection.Database' "$config")"
+  fi
+  db_login "$app_host" "$app_user" "$app_password" --database="$app_db" -e 'SELECT 1' >/dev/null
+  create_database powerdns_web_dns "$dns_password"
+  sed -E 's/^CREATE TABLE /CREATE TABLE IF NOT EXISTS /; s/^CREATE (UNIQUE )?INDEX /CREATE \1INDEX IF NOT EXISTS /' "$schema" |
+    db_login localhost powerdns_web_dns "$dns_password" --database=powerdns_web_dns
+
+  if [[ ! -e "$pdns_config" ]]; then
+    temporary="$(mktemp /etc/powerdns/pdns.d/.powerdns-web.XXXXXX)"
+    cat > "$temporary" <<PDNS
+# A stock BIND drop-in may remain from an earlier package install.
+ignore-unknown-settings=bind-config,bind-supermaster-config,bind-supermaster-destdir
+launch=gmysql
+gmysql-host=127.0.0.1
+gmysql-dbname=powerdns_web_dns
+gmysql-user=powerdns_web_dns
+gmysql-password=$dns_password
+gmysql-dnssec=yes
+primary=yes
+secondary=yes
+api=yes
+api-key=$api_key
+webserver=yes
+webserver-address=127.0.0.1
+webserver-port=8081
+webserver-allow-from=127.0.0.1
+PDNS
+    chown root:pdns "$temporary"
+    chmod 0640 "$temporary"
+    mv -T -- "$temporary" "$pdns_config"
+  fi
+
+  local backup
+  install -d -m 0700 "$state_dir/backups"
+  backup="$(mktemp -d "$state_dir/backups/install.XXXXXX")"
+  install -m 0600 "$config" "$backup/appsettings.json"
+  export APP_DB_HOST="$app_host" APP_DB_USER="$app_user" APP_DB_PASSWORD="$app_password" APP_DB_NAME="$app_db"
+  export AUTH_API_URL="$api_url" AUTH_API_KEY="$api_key"
+  temporary="$(mktemp "$(dirname "$config")/.settings.XXXXXX")"
+  jq '.MySQLConnection = {Server:env.APP_DB_HOST, User:env.APP_DB_USER, Password:env.APP_DB_PASSWORD, Database:env.APP_DB_NAME} |
+      .pdns = ((.pdns // {}) | del(.url,.api_key) | .Url=env.AUTH_API_URL | .Api_Key=env.AUTH_API_KEY)' \
+     "$config" > "$temporary"
+  mv -T -- "$temporary" "$config"
+}
+
+wait_for() {
+  local attempt
+  for ((attempt=0; attempt<12; attempt++)); do
+    "$@" && return 0
+    sleep 1
+  done
+  return 1
+}
+
+api_ready() {
+  printf 'X-API-Key: %s\n' "$api_key" |
+    curl --disable --noproxy '*' --fail --silent --max-time 2 --header @- "$api_url/api/v1/servers/localhost" |
+    jq -e '.id == "localhost" and .daemon_type == "authoritative"' >/dev/null
+}
+
+web_ready() {
+  local pid listeners
+  pid="$(systemctl show powerdns-web.service -p MainPID --value)" || return 1
+  [[ "$pid" =~ ^[1-9][0-9]*$ ]] || return 1
+  listeners="$(ss -H -ltnp 'sport = :5000')" || return 1
+  [[ "$listeners" == *"pid=$pid,"* ]] &&
+    curl --disable --noproxy '*' --fail --silent --max-time 2 --output /dev/null http://127.0.0.1:5000/login
+}
+
+cleanup() {
+  [[ -z "$temporary" ]] || rm -f -- "$temporary"
+  if [[ "$starting" == true ]]; then
+    rm -f -- "$marker"
+    systemctl stop powerdns-web.service pdns.service || true
+  fi
+  remove_guard
+}
+
+[[ ! -e "$marker" ]] || die "PowerDNS Web is already configured."
+temporary=
+starting=false
+trap cleanup EXIT
+check_pdns
+if ! systemctl is-active --quiet mariadb.service; then
+  deb-systemd-invoke start mariadb.service
+fi
+prepare
+remove_guard
+
+starting=true
+api_key="$(jq -er '.apiKey' "$secrets")"
+if ! deb-systemd-invoke start pdns.service || ! wait_for api_ready; then
+  die "PowerDNS API did not respond at $api_url. Check journalctl -u pdns."
+fi
+touch "$marker"
+if ! deb-systemd-invoke start powerdns-web.service || ! wait_for web_ready; then
+  die "Web panel did not start at http://127.0.0.1:5000. Check journalctl -u powerdns-web."
+fi
+trap - EXIT
+echo "PowerDNS Web is ready at http://127.0.0.1:5000."

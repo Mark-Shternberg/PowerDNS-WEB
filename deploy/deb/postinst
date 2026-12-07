@@ -1,17 +1,29 @@
 #!/bin/bash
 set -eu
+
 [ "${1:-}" = configure ] || exit 0
-install -d -m 0700 /var/lib/powerdns-web
-chmod 0600 /opt/medvedev-it/powerdns-web/appsettings.json
-# Existing installations retain their configured database/API.
-if jq -e '.MySQLConnection.Password != null and .MySQLConnection.Password != "" and ((.pdns.Api_Key // .pdns.api_key // "") != "")' /opt/medvedev-it/powerdns-web/appsettings.json >/dev/null; then
-  touch /var/lib/powerdns-web/configured
+settings=/opt/medvedev-it/powerdns-web/appsettings.json
+state_dir=/var/lib/powerdns-web
+guard=/run/systemd/system/pdns.service.d/90-powerdns-web-install.conf
+
+install -d -m 0700 "$state_dir"
+chmod 0600 "$settings"
+# Preserve existing installations, including ones configured before the DEB was introduced.
+if [ ! -f "$state_dir/provision.json" ] &&
+   jq -e '(.MySQLConnection.Password // "") != "" and (.pdns.Api_Key // .pdns.api_key // "") != ""' "$settings" >/dev/null; then
+  touch "$state_dir/configured"
 fi
+
 if [ -d /run/systemd/system ]; then
   systemctl daemon-reload
   deb-systemd-helper enable powerdns-web.service >/dev/null
-  if [ -f /var/lib/powerdns-web/configured ]; then
+  if [ -f "$state_dir/configured" ]; then
+    if [ -f "$guard" ] && grep -qxF "ConditionPathExists=!$guard" "$guard"; then
+      rm -f -- "$guard"
+      systemctl daemon-reload
+    fi
     deb-systemd-invoke restart powerdns-web.service
+  else
+    /usr/lib/powerdns-web/provision
   fi
 fi
-echo "PowerDNS Web installed. Initial configuration: sudo powerdns-web-setup"

@@ -1,21 +1,72 @@
 #!/bin/bash
-set -eu
+set -euo pipefail
+
+settings=/opt/medvedev-it/powerdns-web/appsettings.json
+state_dir=/var/lib/powerdns-web
+guard=/run/systemd/system/pdns.service.d/90-powerdns-web-install.conf
+
+check_ports() {
+  local tcp udp tcp_ports='( sport = :53 or sport = :8081 or sport = :5000 )'
+  local tcp_hex='(0035|1F91|1388)'
+  if ! systemctl is-active --quiet mariadb.service; then
+    tcp_ports='( sport = :53 or sport = :8081 or sport = :5000 or sport = :3306 )'
+    tcp_hex='(0035|1F91|1388|0CEA)'
+  fi
+
+  if command -v ss >/dev/null; then
+    tcp="$(ss -H -ltnp "$tcp_ports")"
+    udp="$(ss -H -aunp 'sport = :53')"
+  else
+    # APT can run preinst before unpacking iproute2.
+    tcp="$(awk -v ports="$tcp_hex" '$4 == "0A" && $2 ~ (":" ports "$") { print FILENAME, $2 }' /proc/net/tcp*)"
+    udp="$(awk '$2 ~ /:0035$/ { print FILENAME, $2 }' /proc/net/udp*)"
+  fi
+  if [[ -n "$tcp$udp" ]]; then
+    echo "PowerDNS Web installation stopped. Required ports are occupied:" >&2
+    [[ -z "$tcp" ]] || printf 'TCP\n%s\n' "$tcp" >&2
+    [[ -z "$udp" ]] || printf 'UDP\n%s\n' "$udp" >&2
+    exit 1
+  fi
+}
+
+configured() {
+  [[ -f "$state_dir/configured" ]] ||
+    { [[ -f "$settings" && ! -f "$state_dir/provision.json" ]] && command -v jq >/dev/null &&
+      jq -e '(.MySQLConnection.Password // "") != "" and (.pdns.Api_Key // .pdns.api_key // "") != ""' "$settings" >/dev/null; }
+}
+
 case "${1:-}" in
   install|upgrade)
-    if [ -f /etc/systemd/system/powerdns-web.service ]; then
+    if [[ -f /etc/systemd/system/powerdns-web.service ]]; then
       echo "Legacy unit /etc/systemd/system/powerdns-web.service overrides the package. Back it up and remove the override before installing." >&2
       exit 1
     fi
-    if [ -d /run/systemd/system ] && systemctl is-active --quiet powerdnsweb.service; then
-      echo "Stop and disable the legacy powerdnsweb.service before installing." >&2
-      exit 1
+    if [[ -d /run/systemd/system ]]; then
+      if systemctl is-active --quiet powerdnsweb.service; then
+        echo "Stop and disable the legacy powerdnsweb.service before installing." >&2
+        exit 1
+      fi
+      if ! configured; then
+        check_ports
+        if systemctl is-active --quiet pdns.service; then
+          echo "pdns.service is already active. PowerDNS Web installation stopped." >&2
+          exit 1
+        fi
+
+        # A dependency may restart pdns while dpkg is still configuring the backend.
+        install -d -m 0755 "$(dirname "$guard")"
+        if [[ ! -e "$guard" ]]; then
+          ( set -o noclobber; printf '[Unit]\nConditionPathExists=!%s\n' "$guard" > "$guard" )
+        else
+          grep -qxF "ConditionPathExists=!$guard" "$guard"
+        fi
+        systemctl daemon-reload
+      fi
     fi
-    # Snapshot legacy configuration before dpkg's conffile handling.
-    if [ -f /opt/medvedev-it/powerdns-web/appsettings.json ]; then
-      install -d -m 0700 /var/lib/powerdns-web/backups
-      backup="$(mktemp -d /var/lib/powerdns-web/backups/upgrade.XXXXXX)"
-      cp -p /opt/medvedev-it/powerdns-web/appsettings.json "$backup/appsettings.json"
-      chmod 0600 "$backup/appsettings.json"
+    if [[ -f "$settings" ]]; then
+      install -d -m 0700 "$state_dir/backups"
+      backup="$(mktemp -d "$state_dir/backups/upgrade.XXXXXX")"
+      install -m 0600 "$settings" "$backup/appsettings.json"
     fi
     ;;
 esac

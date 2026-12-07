@@ -18,13 +18,11 @@ PowerDNS Web is a web-based administration panel for PowerDNS servers. It lets y
 ## Requirements
 
 - Debian 12 or later, or Ubuntu 24.04 or later, on **amd64 (x86-64)**.
-- PowerDNS Authoritative with its HTTP API enabled. You will need the API URL and access key.
-- MySQL or MariaDB for the panel's user accounts.
 - PowerDNS Recursor with its API configured, if you want to manage DNS query forwarding.
 
 Installation and updates use APT. You do not need to install .NET separately.
 
-Configure PowerDNS and Recursor separately. Installing the panel does not create a DNS zone database or configure replication between DNS servers.
+The installer sets up local MariaDB and PowerDNS Authoritative, creates separate databases for the panel and DNS zones, and connects the panel to the API. Configure replication, Recursor and the reverse proxy separately as needed.
 
 ## Installation
 
@@ -52,18 +50,11 @@ If this repository is already configured, you do not need to add it again.
 
 ```sh
 sudo apt install powerdns-web
-sudo powerdns-web-setup
 ```
 
-The setup wizard will ask you to:
+Before unpacking PowerDNS Web, APT checks TCP/UDP 53 for DNS, TCP 8081 for the API, TCP 5000 for the panel, and TCP 3306 if MariaDB needs to start. An occupied port stops the PowerDNS Web installation with a diagnostic. An already running local MariaDB is reused.
 
-1. Create a new local MariaDB database and user for the panel, or connect to an existing database.
-2. Enter the PowerDNS Authoritative API URL, such as `http://127.0.0.1:8081`.
-3. Enter the API access key.
-
-Automatic database creation requires a running local MariaDB instance with administrator access through a Unix socket. To use an existing database, have its server address, database name, username, and password ready.
-
-After setup completes successfully, the service starts automatically. The panel listens on `http://127.0.0.1:5000` on the server.
+Package configuration creates the databases and credentials, verifies the API at `http://127.0.0.1:8081`, and starts the panel at `http://127.0.0.1:5000`. Initial database provisioning requires local root access over the MariaDB Unix socket, as provided by a standard Debian or Ubuntu installation.
 
 ### 3. Open the panel and create an administrator account
 
@@ -99,7 +90,7 @@ sudo apt update
 sudo apt install --only-upgrade powerdns-web
 ```
 
-You do not need to run the setup wizard again. Updates restart the web service, so the panel may be briefly unavailable.
+Updates restart the web service, so the panel may be briefly unavailable.
 
 If APT asks whether to replace a modified `appsettings.json`, choose to keep the current configuration to retain your connection settings. Copies of the settings are saved to `/var/lib/powerdns-web/backups` before updates. These copies do not replace database backups.
 
@@ -117,7 +108,7 @@ View recent service messages:
 sudo journalctl -u powerdns-web -n 100 --no-pager
 ```
 
-If the panel does not start after installation, make sure `powerdns-web-setup` completed successfully and the database is accessible. If zones do not load, check the PowerDNS API URL and key, and confirm that the API is reachable from the panel's server.
+If the panel does not start after installation, check the APT output and the MariaDB service status. If zones do not load, check the PowerDNS API URL and key, and confirm that the API is reachable from the panel's server.
 
 ## License
 
