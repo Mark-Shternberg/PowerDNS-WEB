@@ -163,7 +163,7 @@
 
   <!-- ========================= HDR ========================= -->
   <data name="Hdr.Existing" xml:space="preserve">
-    <value>Existing Records</value>
+    <value>DNS records</value>
   </data>
   <data name="Hdr.Subtitle" xml:space="preserve">
     <value>Manage DNS records for this zone</value>
@@ -313,5 +313,11 @@
   </data>
   <data name="Val.RecordType" xml:space="preserve">
     <value>Unsupported record type.</value>
+  </data>
+  <data name="Records.Empty" xml:space="preserve">
+    <value>This zone has no records.</value>
+  </data>
+  <data name="Records.NoMatches" xml:space="preserve">
+    <value>No records match the filter.</value>
   </data>
 </root>

@@ -54,8 +54,8 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
 document.addEventListener('click', (e) => {
     const editBtn = e.target.closest('.btn-edit');
     const saveBtn = e.target.closest('.btn-save-edit');
-    const cancelBtn = e.target.closest('.btn-default');
-    const delBtn = e.target.closest('.btn-delete');
+    const cancelBtn = e.target.closest('.btn-cancel');
+    const delBtn = e.target.closest('.js-user-delete');
 
     if (editBtn) onEdit(editBtn);
     else if (saveBtn) onSave(saveBtn);
@@ -75,7 +75,7 @@ function onEdit(btn) {
     row.querySelector('.btn-edit').hidden = true;
     row.querySelector('.btn-save-edit').hidden = false;
     row.querySelector('.btn-cancel').hidden = false;
-    row.querySelector('.btn-delete').hidden = true;
+    row.querySelector('.js-user-delete').hidden = true;
 }
 
 // ========================= CANCEL EDIT =========================
@@ -91,7 +91,7 @@ function onCancel(btn) {
     row.querySelector('.btn-edit').hidden = false;
     row.querySelector('.btn-save-edit').hidden = true;
     row.querySelector('.btn-cancel').hidden = true;
-    row.querySelector('.btn-delete').hidden = false;
+    row.querySelector('.js-user-delete').hidden = false;
 }
 
 // ========================= SAVE USER =========================
@@ -133,7 +133,7 @@ async function onSave(btn) {
         row.querySelector('.btn-edit').hidden = false;
         row.querySelector('.btn-save-edit').hidden = true;
         row.querySelector('.btn-cancel').hidden = true;
-        row.querySelector('.btn-delete').hidden = false;
+        row.querySelector('.js-user-delete').hidden = false;
 
     } catch (err) {
         console.error(err);

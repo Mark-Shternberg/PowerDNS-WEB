@@ -1,4 +1,4 @@
-﻿@page
+@page
 @using Microsoft.AspNetCore.Mvc.Localization
 @inject IViewLocalizer L
 @model PowerDNS_Web.Pages.RecursorModel
@@ -16,14 +16,16 @@
     </div>
 }
 
-<div class="container mt-4">
-    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-        <h2 class="mb-0"><i class="fa fa-rotate me-2"></i>@L["Recursor_Title"].Value</h2>
-        <div class="text-muted small">@L["Recursor_Subtitle"].Value</div>
-    </div>
+<div class="workspace">
+    <header class="workspace-heading">
+        <div>
+            <h1 class="workspace-title">@L["Recursor_Title"].Value</h1>
+            <p class="workspace-subtitle">@L["Recursor_Subtitle"].Value</p>
+        </div>
+    </header>
 
     <!-- ADD NEW FORWARD ZONE -->
-    <div class="row g-3 align-items-end">
+    <div class="row g-3 align-items-end mb-4">
         <div class="col-md-6">
             <label for="availableZones" class="form-label">@L["Label_AvailableZones"].Value</label>
             @if (Model.AvailableZones.Count == 0)
@@ -57,22 +59,22 @@
     </div>
 
     <!-- FORWARD ZONES TABLE -->
-    <h4 class="mt-4">@L["Heading_ConfiguredForwardZones"].Value</h4>
+    <h2 class="workspace-section-title mb-3">@L["Heading_ConfiguredForwardZones"].Value</h2>
     <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead class="table-dark">
+        <table class="table table-hover workspace-table" role="table">
+            <thead class="table-dark" role="rowgroup">
                 <tr>
                     <th>@L["Th_Zone"].Value</th>
                     <th>@L["Th_ForwardTo"].Value</th>
                     <th style="width:220px;">@L["Th_Actions"].Value</th>
                 </tr>
             </thead>
-            <tbody id="forwardZonesTable">
+            <tbody id="forwardZonesTable" role="rowgroup">
                 @foreach (var zone in Model.ForwardZones.OrderBy(g => g.Name != "." ? 1 : 0))
                 {
-                    <tr>
-                        <td>@zone.Name</td>
-                        <td>
+                    <tr role="row">
+                        <td class="zone-domain" role="cell"><span class="fw-semibold">@zone.Name</span></td>
+                        <td role="cell" data-label="@L["Th_ForwardTo"].Value"><span>
                             @{
                                 var displayList = zone.ForwardTo.Select(f => f.Trim() == "127.0.0.1:5300" ? authLabel : f);
                                 @string.Join(", ", displayList)
@@ -84,23 +86,23 @@
                                     @(usesDot ? L["RootTransport_DoT"].Value : L["RootTransport_Direct"].Value)
                                 </span>
                             }
-                        </td>
-                        <td>
-                            <div class="d-flex gap-2">
+                        </span></td>
+                        <td class="workspace-cell-actions" role="cell">
+                            <div class="row-actions" role="group" aria-label="@L["Th_Actions"].Value">
                                 <button type="button"
-                                        class="btn btn-warning btn-sm js-edit-zone"
+                                        class="btn btn-icon js-edit-zone" title="@L["Btn_Edit"].Value" aria-label="@L["Btn_Edit"].Value"
                                         data-zone-id="@zone.Id"
                                         data-zone-name="@zone.Name"
                                         data-forward-to="@System.Text.Json.JsonSerializer.Serialize(zone.ForwardTo)">
-                                    <i class="fa fa-edit"></i> @L["Btn_Edit"].Value
+                                    <i class="fa fa-pen" aria-hidden="true"></i>
                                 </button>
                                 @if (zone.Name != ".")
                                 {
                                     <button type="button"
-                                            class="btn btn-danger btn-sm js-remove-zone"
+                                            class="btn btn-icon btn-quiet-danger js-remove-zone" title="@L["Btn_Remove"].Value" aria-label="@L["Btn_Remove"].Value"
                                             data-zone-id="@zone.Id"
                                             data-zone-name="@zone.Name">
-                                        <i class="fa fa-trash"></i> @L["Btn_Remove"].Value
+                                        <i class="fa fa-trash" aria-hidden="true"></i>
                                     </button>
                                 }
                             </div>
@@ -112,13 +114,16 @@
     </div>
 </div>
 
-<!-- Confirm delete Modal (custom, no backdrop) -->
-<div id="confirmModal" class="modal" style="display:none">
-    <div class="modal-content">
-        <p id="confirmMessage"></p>
-        <div class="modal-buttons">
-            <button id="confirmNo" class="btn btn-default">@L["Btn_Cancel"].Value</button>
-            <button id="confirmYes" class="btn btn-danger">@L["Btn_Delete"].Value</button>
+<div id="confirmModal" class="modal fade" tabindex="-1" aria-labelledby="confirmMessage" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body pt-4">
+                <p id="confirmMessage" class="mb-0 fw-semibold"></p>
+            </div>
+            <div class="modal-footer">
+                <button id="confirmNo" type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Btn_Cancel"].Value</button>
+                <button id="confirmYes" type="button" class="btn btn-danger">@L["Btn_Delete"].Value</button>
+            </div>
         </div>
     </div>
 </div>
@@ -152,7 +157,10 @@
                     <i class="fa fa-info-circle"></i> 127.0.0.1:5300 — @L["Authoritative_Server_Label"].Value
                 </div>
 
-                <button type="button" class="btn btn-warning w-100 mt-3" onclick="saveRecord()">@L["Btn_SaveChanges"].Value</button>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Btn_Cancel"].Value</button>
+                <button type="button" class="btn btn-primary" onclick="saveRecord()">@L["Btn_SaveChanges"].Value</button>
             </div>
         </div>
     </div>

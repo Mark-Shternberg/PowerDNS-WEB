@@ -265,4 +265,7 @@
   <data name="Keys.LoadFailed" xml:space="preserve">
     <value>Не удалось загрузить ключи DNSSEC.</value>
   </data>
+  <data name="Search.NoMatches" xml:space="preserve">
+    <value>По этому фильтру зон не найдено.</value>
+  </data>
 </root>

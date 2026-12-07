@@ -163,7 +163,7 @@
 
   <!-- ========================= HDR ========================= -->
   <data name="Hdr.Existing" xml:space="preserve">
-    <value>Существующие записи</value>
+    <value>DNS-записи</value>
   </data>
   <data name="Hdr.Subtitle" xml:space="preserve">
     <value>Управление DNS-записями для этой зоны</value>
@@ -313,5 +313,11 @@
   </data>
   <data name="Val.RecordType" xml:space="preserve">
     <value>Тип записи не поддерживается.</value>
+  </data>
+  <data name="Records.Empty" xml:space="preserve">
+    <value>В этой зоне пока нет записей.</value>
+  </data>
+  <data name="Records.NoMatches" xml:space="preserve">
+    <value>По этому фильтру записей не найдено.</value>
   </data>
 </root>

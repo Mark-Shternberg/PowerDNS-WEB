@@ -369,3 +369,4 @@ FodyWeavers.xsd
 *.psd
 /appsettings.Development.json
 tests/
+/deploy/stand/.preview/

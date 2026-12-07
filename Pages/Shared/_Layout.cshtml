@@ -14,6 +14,8 @@
 
     string version = $"{v.Major}.{v.Minor}.{build}";
     var returnUrl = Context?.Request?.Path + Context?.Request?.QueryString;
+    var currentPage = Convert.ToString(ViewContext.RouteData.Values["page"]) ?? "";
+    string? Active(string page) => currentPage.Equals(page, StringComparison.OrdinalIgnoreCase) ? "page" : null;
 
     var recursorEnabled = string.Equals(
         Config["recursor:Enabled"]?.Trim(),
@@ -28,7 +30,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PowerDNS WEB</title>
+    <title>@(ViewData["Title"] is { } title ? $"{title} · PowerDNS Web" : "PowerDNS Web")</title>
 
     <!-- ========================= APPLY SAVED THEME BEFORE FIRST PAINT (NO FLICKER) ========================= -->
     <script>
@@ -59,87 +61,72 @@
 </head>
 <body data-role="@((User?.Identity?.IsAuthenticated == true && User.IsInRole("Administrator")) ? "Administrator" : "User")">
 
-    <!-- ========================= NAVBAR ========================= -->
-    <header>
-        <nav class="navbar navbar-expand-lg border-bottom sticky-top bg-body">
+    <header class="app-header">
+        <nav class="navbar navbar-expand-xl">
             <div class="container">
-                <a class="navbar-brand fw-bold" asp-area="" asp-page="/Index">
-                    <i class="fa fa-bolt me-1"></i>PowerDNS WEB
-                </a> <span class="me-2 badge text-bg-secondary align-middle">@version</span>
-
+                <a class="navbar-brand app-brand" asp-page="/Index">
+                    <span class="brand-mark"><i class="fa fa-layer-group" aria-hidden="true"></i></span>
+                    <span>PowerDNS <span class="brand-web">Web</span></span>
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
                         aria-controls="mainNav" aria-expanded="false" aria-label="@S["Nav.Toggle"].Value">
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
                 <div id="mainNav" class="collapse navbar-collapse">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <ul class="navbar-nav app-nav me-auto">
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-page="/zones"><i class="fa fa-shield-halved me-1"></i>@S["Nav.Authoritative"].Value</a>
+                            <a class="nav-link" asp-page="/Index" aria-current="@Active("/Index")">@S["Nav.Overview"].Value</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-page="/zones" aria-current="@(Active("/zones") ?? (currentPage.StartsWith("/zone/", StringComparison.OrdinalIgnoreCase) ? "location" : null))">@S["Nav.Authoritative"].Value</a>
                         </li>
                         @if (recursorEnabled)
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-page="/recursor">
-                                    <i class="fa fa-rotate me-1"></i>@S["Nav.Recursor"].Value
-                                </a>
+                                <a class="nav-link" asp-page="/recursor" aria-current="@Active("/recursor")">@S["Nav.Recursor"].Value</a>
                             </li>
+                        }
+                        @if (User?.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-page="/logs" aria-current="@Active("/logs")">@S["Nav.Logs"].Value</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/users" aria-current="@Active("/users")">@S["Nav.Users"].Value</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/settings" aria-current="@Active("/settings")">@S["Nav.Settings"].Value</a></li>
                         }
                     </ul>
 
-                    <ul class="navbar-nav align-items-center gap-2">
-                        @if (User?.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-page="/users"><i class="fa fa-users me-1"></i>@S["Nav.Users"].Value</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-page="/logs"><i class="fa fa-clipboard-list me-1"></i>@S["Nav.Logs"].Value</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-page="/settings"><i class="fa fa-gear me-1"></i>@S["Nav.Settings"].Value</a>
-                            </li>
-                        }
-
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="langDrop" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <div class="app-nav-tools">
+                        <div class="dropdown">
+                            <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                                 @((System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru") ? "RU" : "EN")
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="langDrop">
-                                <li><a class="dropdown-item" asp-page="/SetCulture" asp-route-culture="ru" asp-route-returnUrl="@returnUrl">Русский</a></li>
-                                <li><a class="dropdown-item" asp-page="/SetCulture" asp-route-culture="en" asp-route-returnUrl="@returnUrl">English</a></li>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" asp-page="/SetCulture" asp-route-culture="ru" asp-route-returnUrl="@returnUrl" lang="ru">Русский</a></li>
+                                <li><a class="dropdown-item" asp-page="/SetCulture" asp-route-culture="en" asp-route-returnUrl="@returnUrl" lang="en">English</a></li>
                             </ul>
-                        </li>
-
+                        </div>
+                        <button id="themeToggle" class="btn btn-icon" type="button" title="@S["Nav.ToggleTheme"].Value"
+                                aria-label="@S["Nav.ToggleTheme"].Value" aria-pressed="false">
+                            <i class="fa fa-moon" id="themeIcon" aria-hidden="true"></i>
+                        </button>
                         @if (User?.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item d-none d-lg-block">
-                                <span class="nav-link disabled small">@S["Nav.Greeting", User.Identity!.Name!].Value</span>
-                            </li>
-                            <li class="nav-item">
-                                <form method="post" asp-page="/logout" class="d-inline">
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">
-                                        <i class="fa fa-right-from-bracket me-1"></i>@S["Nav.Logout"].Value
-                                    </button>
-                                </form>
-                            </li>
+                            <span class="app-account d-none d-xl-block" title="@User.Identity.Name">@User.Identity.Name</span>
+                            <form method="post" asp-page="/logout">
+                                <button type="submit" class="btn btn-icon" title="@S["Nav.Logout"].Value" aria-label="@S["Nav.Logout"].Value">
+                                    <i class="fa fa-right-from-bracket" aria-hidden="true"></i>
+                                </button>
+                            </form>
                         }
-                        <!-- ========================= THEME TOGGLE ========================= -->
-                        <li class="nav-item">
-                            <!-- NOTE: USE FA5-LIKE CLASSES FOR COMPAT; AVOID MIXING fa-solid -->
-                            <button id="themeToggle" class="btn btn-sm btn-chrome" type="button" title="@S["Nav.ToggleTheme"].Value" aria-label="@S["Nav.ToggleTheme"].Value" aria-pressed="false">
-                                <i class="fa fa-moon" id="themeIcon"></i>
-                            </button>
-                        </li>
-                    </ul>
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
 
     <!-- ========================= MAIN ========================= -->
-    <div class="container py-3">
-        <main role="main" class="pb-3">
+    <div class="container app-main">
+        <main role="main">
             @RenderBody()
         </main>
     </div>
@@ -149,7 +136,7 @@
         <div class="container text-center py-2">
             &copy; @DateTime.Now.ToString("yyyy") —
             <a href="https://medvedev-it.ru/" target="_blank">Medvedev IT</a> ·
-            <a href="https://gitlab.medvedev-it.com/MedvedevN/powerdns-web" target="_blank">GitLab</a>
+            <a href="https://gitlab.medvedev-it.com/MedvedevN/powerdns-web" target="_blank">GitLab</a> · <span class="app-version">v@(version)</span>
         </div>
     </footer>
 

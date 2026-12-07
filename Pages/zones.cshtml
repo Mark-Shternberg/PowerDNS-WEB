@@ -5,17 +5,16 @@
     ViewData["Title"] = L["Title"];
 }
 
-<div class="container py-3">
+<div class="workspace">
 
-    <!-- HEADER -->
-    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <header class="workspace-heading">
         <div>
-            <h2 class="mb-0"><i class="fa fa-shield-halved me-2"></i>@L["Header.Title"].Value</h2>
-            <div class="text-muted small">@L["Header.Subtitle"].Value</div>
+            <h1 class="workspace-title">@L["Header.Title"].Value</h1>
+            <p class="workspace-subtitle">@L["Header.Subtitle"].Value</p>
         </div>
         @if (User.IsInRole("Administrator"))
         {
-            <div class="btn-group">
+            <div class="workspace-actions zone-create-actions">
                 <button type="button"
                         class="btn btn-primary js-open-add"
                         data-bs-toggle="modal"
@@ -32,21 +31,22 @@
                 </button>
             </div>
         }
-    </div>
+    </header>
 
-    <!-- SEARCH -->
-    <div class="d-flex justify-content-center mb-3">
-        <div class="input-group" style="max-width: 560px;">
-            <span class="input-group-text"><i class="fa fa-search"></i></span>
-            <input class="form-control" id="search" type="text" placeholder="@L["Search.Placeholder"].Value">
-            <button type="button" id="clear-btn" class="btn btn-default" style="display:none">@L["Search.Clear"].Value</button>
+    <div class="workspace-tools mb-3">
+        <div class="workspace-search">
+            <i class="fa fa-magnifying-glass" aria-hidden="true"></i>
+            <input id="search" class="form-control" type="search" autocomplete="off"
+                   placeholder="@L["Search.Placeholder"].Value" aria-label="@L["Search.Placeholder"].Value">
+            <button type="button" id="clear-btn" class="btn btn-icon" title="@L["Search.Clear"].Value"
+                    aria-label="@L["Search.Clear"].Value" hidden><i class="fa fa-xmark" aria-hidden="true"></i></button>
         </div>
     </div>
 
     <!-- TABLE -->
     <div class="table-responsive">
-        <table class="table table-hover align-middle" id="main_table">
-            <thead class="table-dark">
+        <table class="table table-hover workspace-table zone-table" id="main_table" role="table">
+            <thead class="table-dark" role="rowgroup">
                 <tr>
                     <th>@L["Th.Domain"].Value</th>
                     <th style="width: 180px;">@L["Th.Master"].Value</th>
@@ -56,17 +56,17 @@
                     <th style="width: 240px;">@L["Th.Actions"].Value</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
                 @foreach (var zone in Model.Zones)
                 {
                     var isDnssec = zone.dnssec;
                     var type = zone.kind;
-                    <tr>
-                        <td>
-                            <a href="/zone/@zone.name" class="text-decoration-none fw-semibold">@zone.name</a>
+                    <tr role="row">
+                        <td class="zone-domain" role="cell">
+                            <a asp-page="/zone/ZonePage" asp-route-ZoneName="@zone.name" class="workspace-link">@zone.name</a>
                         </td>
-                        <td>@zone.Master</td>
-                        <td>
+                        <td role="cell" data-label="@L["Th.Master"].Value" class="zone-primary"><span>@(string.IsNullOrEmpty(zone.Master) ? "–" : zone.Master)</span></td>
+                        <td role="cell" data-label="@L["Th.Type"].Value">
                             @if (type == "Master")
                             {
                                 <span class="badge bg-primary"><i class="fa fa-server me-1"></i>@L["Type.Master"].Value</span>
@@ -84,11 +84,11 @@
                                 <span class="badge bg-warning text-dark"><i class="fa fa-question-circle me-1"></i>@type</span>
                             }
                         </td>
-                        <td>
+                        <td role="cell" data-label="@L["Th.DNSSEC"].Value">
                             @if (isDnssec)
                             {
                                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                                    <span class="badge bg-success"><i class="fa fa-key me-1"></i>@L["Dnssec.Enabled"].Value</span>
+                                    <span class="badge text-success-emphasis bg-success-subtle"><i class="fa fa-key me-1" aria-hidden="true"></i>@L["Dnssec.Enabled"].Value</span>
                                     <button type="button"
                                             class="btn btn-sm btn-outline-secondary js-keys"
                                             data-bs-toggle="modal"
@@ -100,14 +100,14 @@
                             }
                             else
                             {
-                                <span class="badge bg-danger"><i class="fa fa-ban me-1"></i>@L["Dnssec.Disabled"].Value</span>
+                                <span class="badge text-secondary-emphasis bg-secondary-subtle"><i class="fa fa-minus me-1" aria-hidden="true"></i>@L["Dnssec.Disabled"].Value</span>
                             }
                         </td>
-                        <td class="text-muted">@zone.serial</td>
-                        <td>
-                            <div class="d-flex flex-wrap gap-2">
+                        <td class="text-muted" role="cell" data-label="@L["Th.Serial"].Value"><span>@zone.serial</span></td>
+                        <td class="workspace-cell-actions" role="cell">
+                            <div class="row-actions" role="group" aria-label="@L["Th.Actions"].Value">
                                 <button type="button"
-                                        class="btn btn-sm btn-warning js-edit"
+                                        class="btn btn-icon js-edit" title="@L["Btn.Edit"].Value" aria-label="@L["Btn.Edit"].Value"
                                         data-bs-toggle="modal"
                                         data-bs-target="#addEditZoneModal"
                                         data-mode="edit"
@@ -116,21 +116,21 @@
                                         data-master="@zone.Master"
                                         data-dnssec="@(zone.dnssec ? "Enabled" : "Disabled")"
                                         data-serial="@zone.serial">
-                                    <i class="fa fa-edit"></i> @L["Btn.Edit"].Value
+                                    <i class="fa fa-pen" aria-hidden="true"></i>
                                 </button>
 
                                 @if (User.IsInRole("Administrator") && !string.IsNullOrEmpty(zone.name))
                                 {
                                     <a asp-page="/zone/Axfr" asp-route-zoneName="@zone.name"
-                                       class="btn btn-sm btn-outline-secondary" title="@S["Axfr.Title"]">AXFR</a>
+                                       class="btn btn-icon zone-axfr" title="@S["Axfr.Title"].Value">AXFR</a>
                                 }
 
                                 <button type="button"
-                                        class="btn btn-sm btn-delete btn-danger"
+                                        class="btn btn-icon btn-quiet-danger" title="@L["Btn.Delete"].Value" aria-label="@L["Btn.Delete"].Value"
                                         data-bs-toggle="modal"
                                         data-bs-target="#confirmDeleteModal"
                                         data-name="@zone.name">
-                                    <i class="fa fa-trash"></i> @L["Btn.Delete"].Value
+                                    <i class="fa fa-trash" aria-hidden="true"></i>
                                 </button>
                             </div>
                         </td>
@@ -139,6 +139,7 @@
             </tbody>
         </table>
     </div>
+    <p class="workspace-empty" id="zonesNoMatches" role="status" hidden>@L["Search.NoMatches"].Value</p>
 </div>
 
 <!-- ADD/EDIT MODAL (CENTERED) -->
@@ -211,7 +212,7 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L["Btn.Close"].Value</button>
                     <button type="submit" id="btn-add" class="btn btn-primary" formaction="?handler=AddZone">@L["Btn.Add"].Value</button>
-                    <button type="submit" id="btn-save" class="btn btn-warning d-none" formaction="?handler=EditZone">@L["Btn.Save"].Value</button>
+                    <button type="submit" id="btn-save" class="btn btn-primary d-none" formaction="?handler=EditZone">@L["Btn.Save"].Value</button>
                 </div>
             </form>
         </div>

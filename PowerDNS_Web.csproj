@@ -13,7 +13,7 @@
 
   <ItemGroup>
     <Folder Include="wwwroot\img\" />
-    <Compile Remove="tests\**\*.cs" />
+    <Compile Remove="tests\**\*.cs;deploy\**\*.cs" />
     <Content Remove="tests\**" />
     <Content Remove="deploy\**" />
     <EmbeddedResource Remove="tests\**" />

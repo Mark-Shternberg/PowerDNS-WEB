@@ -43,22 +43,24 @@ async function addForwardZone() {
 
 // ========================= DELETE FLOW =========================
 let deleteTarget = null;
+const confirmModal = document.getElementById("confirmModal");
+const confirmation = bootstrap.Modal.getOrCreateInstance(confirmModal);
 
-function removeForwardZone(name, id) {
+function removeForwardZone(name, id, trigger) {
     deleteTarget = { name, id };
     const msgTmpl = M.Confirm_DeleteMsg;
     document.getElementById("confirmMessage").textContent = msgTmpl.replace('{name}', name);
-    document.getElementById("confirmModal").style.display = "block";
+    if (trigger) confirmModal.addEventListener("hidden.bs.modal", () => trigger.focus(), { once: true });
+    confirmation.show(trigger);
 }
 
-document.getElementById("confirmNo").addEventListener("click", () => {
-    document.getElementById("confirmModal").style.display = "none";
+confirmModal.addEventListener("hidden.bs.modal", () => {
     deleteTarget = null;
 });
 
 document.getElementById("confirmYes").addEventListener("click", async () => {
     if (!deleteTarget) return;
-    document.getElementById("confirmModal").style.display = "none";
+    confirmation.hide();
     const { name, id } = deleteTarget;
     deleteTarget = null;
 
@@ -111,7 +113,7 @@ function editZone(name, forwardTo, id) {
         ? "dot"
         : "direct";
 
-    new bootstrap.Modal(modal, { backdrop: false }).show();
+    bootstrap.Modal.getOrCreateInstance(modal).show();
 }
 
 function replaceServerPort(value, port) {
@@ -233,6 +235,6 @@ document.getElementById("rootTransport").addEventListener("change", applyRootTra
 
 document.querySelectorAll(".js-remove-zone").forEach(button => {
     button.addEventListener("click", () => {
-        removeForwardZone(button.dataset.zoneName || "", button.dataset.zoneId || "");
+        removeForwardZone(button.dataset.zoneName || "", button.dataset.zoneId || "", button);
     });
 });

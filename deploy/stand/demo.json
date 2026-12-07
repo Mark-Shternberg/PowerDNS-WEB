@@ -1,0 +1,36 @@
+{
+  "zones": [
+    {
+      "id": "sandbox.test.",
+      "name": "sandbox.test.",
+      "kind": "Master",
+      "dnssec": true,
+      "serial": 2026120701,
+      "masters": [],
+      "rrsets": [
+        {"name":"sandbox.test.","type":"SOA","ttl":3600,"records":[{"content":"ns1.sandbox.test. hostmaster.sandbox.test. 2026120701 10800 3600 604800 3600"}]},
+        {"name":"sandbox.test.","type":"TXT","ttl":3600,"records":[{"content":"\"PowerDNS Web demo\""}]},
+        {"name":"www.sandbox.test.","type":"A","ttl":300,"records":[{"content":"192.0.2.20"}]},
+        {"name":"mail.sandbox.test.","type":"A","ttl":300,"records":[{"content":"192.0.2.30"}]},
+        {"name":"ns1.sandbox.test.","type":"A","ttl":3600,"records":[{"content":"192.0.2.53"}]}
+      ]
+    },
+    {
+      "id": "another.test.",
+      "name": "another.test.",
+      "kind": "Native",
+      "dnssec": false,
+      "serial": 2026120702,
+      "masters": [],
+      "rrsets": [
+        {"name":"another.test.","type":"A","ttl":300,"records":[{"content":"192.0.2.40"}]}
+      ]
+    }
+  ],
+  "forwardZones": [
+    {"id":"sandbox.test.","name":"sandbox.test.","kind":"Forwarded","servers":["127.0.0.1:5300"],"recursion_desired":false}
+  ],
+  "users": [{"username":"demo","role":"Administrator"}],
+  "axfr": {},
+  "settings": null
+}

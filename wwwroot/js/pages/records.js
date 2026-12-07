@@ -42,61 +42,127 @@ function toggleAddRequired() {
     input.setCustomValidity('');
   });
 }
-toggleAddRequired();
+if (document.getElementById('recordType')) toggleAddRequired();
 
-// ========================= RECORD GROUP TOGGLES =========================
-document.addEventListener('click', (e) => {
-  const header = e.target.closest('tr.zone-header');
-  if (!header) return;
-  const group = header.getAttribute('data-group');
-  const rows = document.querySelectorAll(`tr.zone-record[data-group="${group}"]`);
-  const caret = header.querySelector('.caret');
-
-  const currentlyOpen = rows.length && rows[0].style.display !== 'none';
-  const willOpen = !currentlyOpen;
-
-  rows.forEach(r => r.style.display = willOpen ? 'table-row' : 'none');
-
-  caret.classList.toggle('fa-chevron-down', willOpen);
-  caret.classList.toggle('fa-chevron-right', !willOpen);
-});
-
-// ========================= EXPAND / COLLAPSE ALL =========================
-document.getElementById('btnExpandAll').addEventListener('click', () => {
-    document.querySelectorAll('tr.zone-record').forEach(r => r.style.display = 'table-row');
-    document.querySelectorAll('tr.zone-header .caret').forEach(i => { i.classList.remove('fa-chevron-right'); i.classList.add('fa-chevron-down'); });
-});
-document.getElementById('btnCollapseAll').addEventListener('click', () => {
-    document.querySelectorAll('tr.zone-record').forEach(r => r.style.display = 'none');
-    document.querySelectorAll('tr.zone-header .caret').forEach(i => { i.classList.add('fa-chevron-right'); i.classList.remove('fa-chevron-down'); });
-});
-
-// ========================= FILTER =========================
-(function(){
-    const input = document.getElementById('searchRecords');
+// Group preferences survive the redirect after a record operation.
+(() => {
+    const workspace = document.getElementById('recordWorkspace');
+    const groups = Array.from(workspace.querySelectorAll('.record-group'), element => ({
+        element,
+        key: element.dataset.group,
+        count: element.querySelector('[data-count]'),
+        rows: Array.from(element.querySelectorAll('.zone-record'), row => ({
+            row,
+            searchable: [row.dataset.name, row.dataset.type, row.querySelector('code').textContent].join(' ').toLowerCase()
+        }))
+    }));
+    const filter = document.getElementById('searchRecords');
     const clear = document.getElementById('clearSearch');
-    const apply = () => {
-        const q = (input.value || '').toLowerCase();
-        clear.style.display = q ? 'inline-block' : 'none';
-        const rows = document.querySelectorAll('tr.zone-record');
-        rows.forEach(r => {
-            const name = (r.querySelector('td:nth-child(1)')?.textContent || '').toLowerCase();
-            const type = (r.querySelector('td:nth-child(2)')?.textContent || '').toLowerCase();
-            const val  = (r.querySelector('td:nth-child(3)')?.textContent || '').toLowerCase();
-            r.style.display = (name.includes(q) || type.includes(q) || val.includes(q)) ? 'table-row' : 'none';
-        });
-        // set carets accordingly
-        document.querySelectorAll('tr.zone-header').forEach(h => {
-            const grp = h.getAttribute('data-group');
-            const visible = Array.from(document.querySelectorAll(`tr.zone-record[data-group="${grp}"]`)).some(rr => rr.style.display !== 'none');
-            const caret = h.querySelector('.caret');
-            caret.classList.toggle('fa-chevron-down', visible);
-            caret.classList.toggle('fa-chevron-right', !visible);
-        });
+    const noMatches = document.getElementById('recordNoMatches');
+    const editor = document.getElementById('recordEditor');
+    const key = 'powerdns-web:records:' + JSON.stringify([workspace.dataset.user ?? '', workspace.dataset.zone.toLowerCase()]);
+
+    let preferences;
+    let resume;
+    try { preferences = JSON.parse(localStorage.getItem(key)); } catch {}
+    try {
+        resume = JSON.parse(sessionStorage.getItem(key));
+        sessionStorage.removeItem(key);
+    } catch {}
+    const opened = new Set(Array.isArray(preferences?.open) ? preferences.open : groups.filter(group => group.element.open).map(group => group.key));
+    const closedWhileFiltering = new Set(Array.isArray(resume?.closed) ? resume.closed : []);
+    if (editor) editor.open = preferences?.editorOpen ?? !matchMedia('(max-width: 767px)').matches;
+    if (typeof resume?.query === 'string') filter.value = resume.query;
+
+    const save = () => {
+        try {
+            localStorage.setItem(key, JSON.stringify({ open: [...opened], editorOpen: editor?.open }));
+        } catch {}
     };
-    if (input) {
-        input.addEventListener('input', apply);
-        clear.addEventListener('click', () => { input.value=''; apply(); });
+    editor?.querySelector('summary').addEventListener('click', event => {
+        event.preventDefault();
+        editor.open = !editor.open;
+        save();
+    });
+    const query = () => filter.value.trim().toLowerCase();
+
+    function render() {
+        const term = query();
+        let hasMatches = false;
+        clear.hidden = !filter.value;
+        for (const group of groups) {
+            let count = 0;
+            for (const { row, searchable } of group.rows) {
+                row.hidden = term !== '' && !searchable.includes(term);
+                if (!row.hidden) count++;
+            }
+            group.count.textContent = count;
+            group.element.hidden = count === 0;
+            group.element.open = term ? count !== 0 && !closedWhileFiltering.has(group.key) : opened.has(group.key);
+            hasMatches ||= count !== 0;
+        }
+        noMatches.hidden = !term || hasMatches || groups.length === 0;
+        document.getElementById('btnExpandAll').disabled = !hasMatches;
+        document.getElementById('btnCollapseAll').disabled = !hasMatches;
+    }
+
+    for (const group of groups) {
+        group.element.querySelector('summary').addEventListener('click', event => {
+            event.preventDefault();
+            if (query()) {
+                if (group.element.open) closedWhileFiltering.add(group.key);
+                else closedWhileFiltering.delete(group.key);
+            } else {
+                if (group.element.open) opened.delete(group.key);
+                else opened.add(group.key);
+                save();
+            }
+            group.element.open = !group.element.open;
+        });
+    }
+
+    function setAll(expand) {
+        if (query()) {
+            closedWhileFiltering.clear();
+            if (!expand) groups.forEach(group => closedWhileFiltering.add(group.key));
+        } else {
+            opened.clear();
+            if (expand) groups.forEach(group => opened.add(group.key));
+            save();
+        }
+        render();
+    }
+
+    document.getElementById('btnExpandAll').addEventListener('click', () => setAll(true));
+    document.getElementById('btnCollapseAll').addEventListener('click', () => setAll(false));
+
+    const updateFilter = () => {
+        closedWhileFiltering.clear();
+        render();
+    };
+    filter.addEventListener('input', updateFilter);
+    clear.addEventListener('click', () => {
+        filter.value = '';
+        updateFilter();
+        filter.focus();
+    });
+    filter.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && filter.value) {
+            event.preventDefault();
+            clear.click();
+        }
+    });
+
+    document.addEventListener('submit', event => {
+        if (event.defaultPrevented || !event.target.matches('[data-record-form]')) return;
+        try {
+            sessionStorage.setItem(key, JSON.stringify({ query: filter.value, closed: [...closedWhileFiltering], scroll: window.scrollY }));
+        } catch {}
+    });
+
+    render();
+    if (Number.isFinite(resume?.scroll) && resume.scroll > 0) {
+        requestAnimationFrame(() => window.scrollTo(0, resume.scroll));
     }
 })();
 
@@ -116,12 +182,17 @@ document.addEventListener('click', event => {
   const button = event.target.closest('[data-record-action]');
   if (!button || button.disabled) return;
   const d = button.dataset;
-  if (d.recordAction === 'edit') openEdit(d.name, d.type, d.value, d.ttl);
-  else openDelete(d.name, d.type, d.value);
+  if (d.recordAction === 'edit') openEdit(d.name, d.type, d.value, d.ttl, button);
+  else openDelete(d.name, d.type, d.value, button);
 });
 
 // ========================= EDIT MODAL OPEN =========================
-function openEdit(name, type, value, ttl) {
+function openEdit(name, type, value, ttl, trigger) {
+  const form = document.querySelector('#editRecordModal form');
+  form.reset();
+  form.classList.remove('was-validated');
+  form.querySelectorAll('input, textarea').forEach(input => input.setCustomValidity(''));
+  document.getElementById('editRecordContext').textContent = name + ' · ' + type;
   document.getElementById('editRecordName').value = name;
   document.getElementById('editRecordType').value = type;
   document.getElementById('editRecordOldValue').value = value;
@@ -139,7 +210,7 @@ function openEdit(name, type, value, ttl) {
     document.getElementById('editTXTValue').value = t;
     document.getElementById('editTXTField').classList.remove('d-none');
     document.getElementById('editValueField').classList.add('d-none');
-    setTimeout(() => autoResizeTextarea(document.getElementById('editTXTValue')), 50);
+    form.closest('.modal').addEventListener('shown.bs.modal', () => autoResizeTextarea(document.getElementById('editTXTValue')), { once: true });
   } else if (type === 'MX') {
     const parts = value.split(' ');
     if (parts.length >= 2) {
@@ -175,16 +246,22 @@ function openEdit(name, type, value, ttl) {
   document.querySelectorAll('#editRecordModal input[type="number"]').forEach(input => {
     input.disabled = !!input.closest('.d-none');
   });
-  new bootstrap.Modal(document.getElementById('editRecordModal'), { backdrop: false }).show();
+  showRecordModal('editRecordModal', trigger);
 }
 
 // ========================= DELETE MODAL OPEN =========================
-function openDelete(name, type, value) {
+function openDelete(name, type, value, trigger) {
   document.getElementById('deleteText').textContent = fmt(window.i18n.DelConfirm, type, value, name);
   document.getElementById('deleteName').value  = name;
   document.getElementById('deleteType').value  = type;
   document.getElementById('deleteValue').value = value;
-  new bootstrap.Modal(document.getElementById('deleteRecordModal'), { backdrop: false }).show();
+  showRecordModal('deleteRecordModal', trigger);
+}
+
+function showRecordModal(id, trigger) {
+  const modal = document.getElementById(id);
+  if (trigger) modal.addEventListener('hidden.bs.modal', () => trigger.focus(), { once: true });
+  bootstrap.Modal.getOrCreateInstance(modal).show(trigger);
 }
 
 // helpers

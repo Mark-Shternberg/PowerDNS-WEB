@@ -6,8 +6,8 @@
     ViewData["Title"] = L["UM_Title"];
 }
 
-<div class="container mt-4">
-    <h2 class="text-center mb-4"><i class="fa fa-users me-2"></i>@L["UM_Header"].Value</h2>
+<div class="workspace">
+    <header class="workspace-heading"><h1 class="workspace-title">@L["UM_Header"].Value</h1></header>
 
     <div class="row g-3">
         <!-- ADD USER -->
@@ -73,15 +73,15 @@
                                         <input hidden name="password" class="form-control js-password-editor" placeholder="@L["UM_Placeholder_NewPassword"].Value">
                                     </td>
                                     <td>
-                                        <div class="d-flex justify-content-center gap-2">
-                                            <button type="button" class="btn btn-warning btn-sm btn-edit" data-id="@item.username" title="@L["UM_Btn_Edit"].Value">
-                                                <i class="fa fa-edit"></i>
+                                        <div class="row-actions" role="group" aria-label="@L["UM_Th_Actions"].Value">
+                                            <button type="button" class="btn btn-icon btn-edit" aria-label="@L["UM_Btn_Edit"].Value" data-id="@item.username" title="@L["UM_Btn_Edit"].Value">
+                                                <i class="fa fa-pen" aria-hidden="true"></i>
                                             </button>
-                                            <button hidden type="button" class="btn btn-sm btn-default btn-cancel" data-id="@item.username">@L["UM_Btn_Cancel"].Value</button>
-                                            <button hidden type="button" class="btn btn-success btn-sm btn-save-edit" data-id="@item.username" title="@L["UM_Btn_Save"].Value">
+                                            <button hidden type="button" class="btn btn-sm btn-outline-secondary btn-cancel" data-id="@item.username">@L["UM_Btn_Cancel"].Value</button>
+                                            <button hidden type="button" class="btn btn-primary btn-sm btn-save-edit" data-id="@item.username" title="@L["UM_Btn_Save"].Value">
                                                 <i class="fa fa-save"></i> @L["UM_Btn_Save"].Value
                                             </button>
-                                            <button type="button" class="btn btn-danger btn-sm btn-delete" data-id="@item.username" title="@L["UM_Btn_Delete"].Value">
+                                            <button type="button" class="btn btn-icon btn-quiet-danger js-user-delete" aria-label="@L["UM_Btn_Delete"].Value" data-id="@item.username" title="@L["UM_Btn_Delete"].Value">
                                                 <i class="fa fa-trash"></i>
                                             </button>
                                         </div>

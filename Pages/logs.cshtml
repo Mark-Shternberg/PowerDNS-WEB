@@ -1,4 +1,4 @@
-﻿@page
+@page
 @using System.Text.Json
 @inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer T
 @model PowerDNS_Web.Pages.logsModel
@@ -6,27 +6,17 @@
     ViewData["Title"] = T["Logs_Title"];
 }
 
-<div class="container mt-4">
-    <h2 class="mb-4 text-center">
-        <i class="fa fa-file-alt"></i> @T["Logs_Title"]
-    </h2>
-
-    <!-- BUTTON TO REFRESH LOGS -->
-    <div class="text-center mb-3">
-        <button class="btn btn-primary" onclick="fetchPDNSLogs()">@T["Logs_Refresh"]</button>
-    </div>
-
-    <div class="row justify-content-center">
-        <!-- AUTHORITATIVE SERVER LOGS -->
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header bg-dark text-white text-center">
-                    <h5><i class="fa fa-server"></i> @T["Logs_ServerHeader"]</h5>
-                </div>
-                <div class="card-body">
-                    <pre id="authoritativeLogs" class="log-container">@T["Logs_Loading"]</pre>
-                </div>
-            </div>
+<div class="workspace">
+    <header class="workspace-heading">
+        <h1 class="workspace-title">@T["Logs_Title"]</h1>
+        <button type="button" class="btn btn-outline-secondary" onclick="fetchPDNSLogs()">
+            <i class="fa fa-rotate" aria-hidden="true"></i> @T["Logs_Refresh"]
+        </button>
+    </header>
+    <div class="card">
+        <div class="card-header">@T["Logs_ServerHeader"]</div>
+        <div class="card-body">
+            <pre id="authoritativeLogs" class="log-container mb-0">@T["Logs_Loading"]</pre>
         </div>
     </div>
 </div>

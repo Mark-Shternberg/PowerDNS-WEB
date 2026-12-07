@@ -296,19 +296,26 @@
         const clearButton = $('#clear-btn');
         if (!searchInput || !clearButton) return;
 
+        const noMatches = $('#zonesNoMatches');
         const filterTable = () => {
-            const filter = (searchInput.value || '').toLowerCase();
+            const filter = searchInput.value.trim().toLowerCase();
             const rows = $$('#main_table tbody tr');
             rows.forEach(r => {
                 const cell = $('td:first-child', r);
                 const txt = (cell?.textContent || '').trim().toLowerCase();
-                r.style.display = txt.includes(filter) ? '' : 'none';
+                r.hidden = !txt.includes(filter);
             });
+            clearButton.hidden = !searchInput.value;
+            noMatches.hidden = !filter || rows.some(row => !row.hidden);
         };
-        const toggleClear = () => clearButton.style.display = searchInput.value.length > 0 ? 'inline-block' : 'none';
 
-        searchInput.addEventListener('input', () => { toggleClear(); filterTable(); });
-        clearButton.addEventListener('click', () => { searchInput.value = ''; toggleClear(); filterTable(); });
+        searchInput.addEventListener('input', filterTable);
+        clearButton.addEventListener('click', () => {
+            searchInput.value = '';
+            filterTable();
+            searchInput.focus();
+        });
+        filterTable();
     });
 
     // init validation

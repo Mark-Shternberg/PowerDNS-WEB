@@ -15,6 +15,10 @@ PowerDNS Web is a web-based administration panel for PowerDNS servers. It lets y
 - User accounts with administrator and read-only roles.
 - English and Russian interfaces, with light and dark themes.
 
+## UI demo
+
+Run `node deploy/stand/serve.mjs` to try the interface with example data stored in your browser. [Setup](deploy/stand/README.md).
+
 ## Requirements
 
 - Debian 12 or later, or Ubuntu 24.04 or later, on **amd64 (x86-64)**.

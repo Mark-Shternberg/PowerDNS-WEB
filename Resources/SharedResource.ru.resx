@@ -101,4 +101,7 @@
   <data name="AccessDenied.Home" xml:space="preserve">
     <value>Вернуться на главную</value>
   </data>
+  <data name="Nav.Overview" xml:space="preserve">
+    <value>Обзор</value>
+  </data>
 </root>

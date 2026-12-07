@@ -265,4 +265,7 @@
   <data name="Keys.LoadFailed" xml:space="preserve">
     <value>Could not load DNSSEC keys.</value>
   </data>
+  <data name="Search.NoMatches" xml:space="preserve">
+    <value>No zones match the filter.</value>
+  </data>
 </root>

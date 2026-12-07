@@ -101,4 +101,7 @@
   <data name="AccessDenied.Home" xml:space="preserve">
     <value>Back to the home page</value>
   </data>
+  <data name="Nav.Overview" xml:space="preserve">
+    <value>Overview</value>
+  </data>
 </root>
